@@ -15,6 +15,7 @@ public class UsuariosRestController {
 
     @GetMapping
     public List<Usuarios> getTodos() {
+    	System.out.println("Lista de Usuarios");
         return usuariosService.listarTodos();
     }
 
