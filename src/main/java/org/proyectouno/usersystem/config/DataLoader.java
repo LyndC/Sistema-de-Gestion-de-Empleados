@@ -1,0 +1,38 @@
+package org.proyectouno.usersystem.config;
+
+import org.proyectouno.usersystem.entity.Usuarios;
+import org.proyectouno.usersystem.repository.UsuariosRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+
+@Component
+public class DataLoader implements CommandLineRunner {
+
+    @Autowired
+    private UsuariosRepository usuariosRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public void run(String... args) throws Exception {
+        // Buscamos si ya existe el admin por su DNI para no duplicarlo
+        if (usuariosRepository.findByDni("12345678A").isEmpty()) {
+            Usuarios admin = new Usuarios();
+            admin.setNombre("Admin");
+            admin.setApellidos("Sistema");
+            admin.setDni("12345678A");
+            admin.setEmail("admin@proyectouno.com");
+            admin.setRole("ADMIN");
+            
+            // Ciframos la contraseña antes de guardar
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            
+            usuariosRepository.save(admin);
+            System.out.println("Base de Datos: Usuario ADMIN creado (DNI: 12345678A / Pass: admin123)");
+        }
+    }
+}

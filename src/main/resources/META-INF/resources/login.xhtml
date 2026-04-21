@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+       xmlns:h="jakarta.faces.html"
+       xmlns:f="jakarta.faces.core"
+       xmlns:p="http://primefaces.org/ui"
+       contentType="text/html">
+
+<h:head>
+    <title>Acceso al Sistema</title>
+    <style>
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .login-container { width: 350px; }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="login-container">
+        <!-- El prependId="false" es vital para que Spring Security reconozca los nombres de los inputs -->
+        <h:form id="loginForm" prependId="false">
+            <p:panel header="Proyecto Uno - Login">
+                <p:messages id="messages" showDetail="true" closable="true">
+                    <p:autoUpdate />
+                </p:messages>
+
+                <h:panelGrid columns="1" style="width: 100%">
+                    <p:outputLabel for="username" value="DNI (Usuario):" />
+                    <p:inputText id="username" name="username" required="true" style="width: 100%" />
+
+                    <p:outputLabel for="password" value="Contraseña:" />
+                    <p:password id="password" name="password" required="true" style="width: 100%" />
+
+                    <p:spacer height="10" />
+
+                    <!-- El botón debe hacer un submit normal (no AJAX) para que Spring Security lo capture -->
+                    <p:commandButton value="Entrar" ajax="false" action="/login" 
+                                     style="width: 100%;" icon="pi pi-sign-in" />
+                </h:panelGrid>
+                
+                <p:separator />
+                <h:outputText value="Use: 12345678A / admin123" style="font-size: 0.8em; color: #666" />
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>
