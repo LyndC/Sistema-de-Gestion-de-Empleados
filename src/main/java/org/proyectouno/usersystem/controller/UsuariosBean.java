@@ -8,6 +8,8 @@ import jakarta.inject.Named;
 import org.proyectouno.usersystem.entity.Usuarios;
 import org.proyectouno.usersystem.service.UsuariosService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,6 +19,9 @@ public class UsuariosBean implements Serializable {
 
 	@Autowired
 	private UsuariosService usuariosService;
+	
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
 	@Getter
 	@Setter
@@ -32,9 +37,23 @@ public class UsuariosBean implements Serializable {
 		listaUsuarios = usuariosService.listarTodos();
 	}
 
-	public void registrar() {
+	public String registrar() {
 		usuariosService.guardar(nuevoUsuario);
-		listaUsuarios = usuariosService.listarTodos(); // Refrescar tabla
-		nuevoUsuario = new Usuarios(); // Limpiar formulario
+		listaUsuarios = usuariosService.listarTodos(); //refresca tabla
+		nuevoUsuario = new Usuarios(); //limpia formulario
+		return "login?faces-redirect=true";
+	}
+	
+	public String login() {
+		java.util.Optional<Usuarios> usuarioEncontrado= usuariosService.buscarPorDni(nuevoUsuario.getDni());
+		if(usuarioEncontrado.isPresent()) {
+			Usuarios u= usuarioEncontrado.get();
+			if(passwordEncoder.matches(nuevoUsuario.getPassword(), u.getPassword())) {
+				return "index?faces-redirect=true";
+				
+			}
+			
+		}
+		return null;
 	}
 }

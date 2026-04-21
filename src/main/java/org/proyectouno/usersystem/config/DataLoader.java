@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
+//archivo para cargar los datos del admin de la app
 
 @Component
 public class DataLoader implements CommandLineRunner {
@@ -32,7 +32,7 @@ public class DataLoader implements CommandLineRunner {
             admin.setPassword(passwordEncoder.encode("admin123"));
             
             usuariosRepository.save(admin);
-            System.out.println("Base de Datos: Usuario ADMIN creado (DNI: 12345678A / Pass: admin123)");
+            System.out.println("Base de Datos: Usuario ADMIN creado con DNI: 12345678A / Pass: admin123");
         }
     }
 }

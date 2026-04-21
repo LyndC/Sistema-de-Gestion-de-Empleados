@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" contentType="text/html">
+
+<h:head>
+	<title>Registro</title>
+	<style>
+		body {
+			background-color: #f4f7f6;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100vh;
+			margin: 0;
+			font-family: Arial, sans-serif;
+
+		}
+
+		.body button.ui-button {
+			margin-right: .5rem;
+		}
+
+		.login-container {
+			width: 350px;
+		}
+	</style>
+</h:head>
+
+<h:body>
+	<div class="card">
+		<h:form id="loginForm">
+			<p:panel header="Nuevo Registro">
+				<h5>
+					<p:outputLabel for="dni" value="DNI(Usuario)" />
+				</h5>
+				<p:inputText id="dni" value="#{usuariosBean.nuevoUsuario.dni}" required="true" />
+
+				<h5>
+					<p:outputLabel for="password" value="Contraseña" />
+				</h5>
+				<p:password id="password" value="#{usuariosBean.nuevoUsuario.password}" toggleMask="true"
+					redisplay="true" />
+				<p:spacer height="20" />
+				<p:commandButton value="Crear cuenta" action="#{usuariosBean.registrar()}"
+				style="background-color: #34495e; border-radius: 15px; display: block; 
+				margin: 25px auto 0; border: none; padding: 10px 30 px;"/>
+			</p:panel>
+		</h:form>
+	</div>
+</h:body>
+
+</html>

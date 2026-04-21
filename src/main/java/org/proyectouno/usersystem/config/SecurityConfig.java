@@ -25,10 +25,13 @@ public class SecurityConfig {
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/jakarta.faces.resource/**").permitAll()
-                .requestMatchers("/login.xhtml").permitAll()
+                .requestMatchers("/login.xhtml", 
+                		"/index.xhtml", 
+                		"/registro.xhtml").permitAll()
+                
                 
                 // REGLAS POR ROL 
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/admin/**").hasRole("ADMIN")	
                 .requestMatchers("/user/**").hasAnyRole("ADMIN", "USER")
                 
                 // SEGURIDAD REST 

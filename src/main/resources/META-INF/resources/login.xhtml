@@ -1,54 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-       xmlns:h="jakarta.faces.html"
-       xmlns:f="jakarta.faces.core"
-       xmlns:p="http://primefaces.org/ui"
-       contentType="text/html">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" contentType="text/html">
 
 <h:head>
-    <title>Acceso al Sistema</title>
-    <style>
-        body {
-            background-color: #f4f7f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            font-family: Arial, sans-serif;
-        }
-        .login-container { width: 350px; }
-    </style>
+	<title>Login</title>
+	<style>
+		body {
+			background-color: #f4f7f6;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100vh;
+			margin: 0;
+			font-family: Arial, sans-serif;
+
+		}
+
+		.body button.ui-button {
+			margin-right: .5rem;
+		}
+
+		.login-container {
+			width: 350px;
+		}
+	</style>
 </h:head>
 
 <h:body>
-    <div class="login-container">
-        <!-- El prependId="false" es vital para que Spring Security reconozca los nombres de los inputs -->
-        <h:form id="loginForm" prependId="false">
-            <p:panel header="Proyecto Uno - Login">
-                <p:messages id="messages" showDetail="true" closable="true">
-                    <p:autoUpdate />
-                </p:messages>
+	<div class="card">
+		<h:form id="loginForm">
+			<p:panel header="Acceso de Usuarios - Login">
+				<h5>
+					<p:outputLabel for="dni" value="DNI" />
+				</h5>
+				<p:inputText id="dni" value="#{usuariosBean.nuevoUsuario.dni}" required="true" />
 
-                <h:panelGrid columns="1" style="width: 100%">
-                    <p:outputLabel for="username" value="DNI (Usuario):" />
-                    <p:inputText id="username" name="username" required="true" style="width: 100%" />
-
-                    <p:outputLabel for="password" value="Contraseña:" />
-                    <p:password id="password" name="password" required="true" style="width: 100%" />
-
-                    <p:spacer height="10" />
-
-                    <!-- El botón debe hacer un submit normal (no AJAX) para que Spring Security lo capture -->
-                    <p:commandButton value="Entrar" ajax="false" action="/login" 
-                                     style="width: 100%;" icon="pi pi-sign-in" />
-                </h:panelGrid>
-                
-                <p:separator />
-                <h:outputText value="Use: 12345678A / admin123" style="font-size: 0.8em; color: #666" />
-            </p:panel>
-        </h:form>
-    </div>
+				<h5>
+					<p:outputLabel for="password" value="Contraseña" />
+				</h5>
+				<p:password id="password" value="#{usuariosBean.nuevoUsuario.password}" toggleMask="true"
+					redisplay="true" />
+				<p:spacer height="20" />
+				<p:commandButton value="Login" action="#{usuariosBean.login()}"
+				style="background-color: #34495e; border-radius: 15px; display: block; 
+				margin: 25px auto 0; border: none; padding: 10px 30 px;"/>
+				
+				<div style="text-align: center; margin-top: 15px;">
+					<p:commandLink value="¿Olvidaste tu contraseña?"
+					action="recuperar?faces-redirect=true" inmediate="true"
+					style="color: #34495e; font-size: 0.8em; text-decoration: none;"/>
+					<br/>
+					<br/>
+					<p:commandLink value="Crear nueva cuenta"
+					action="registro?faces-redirect=true" inmediate="true"
+					style="color: #34495e; font-size: 1em; font-weight: bold; text-decoration: none;"/>
+				</div>
+			</p:panel>
+		</h:form>
+	</div>
 </h:body>
+
 </html>
