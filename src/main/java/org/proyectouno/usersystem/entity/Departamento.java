@@ -30,6 +30,7 @@ public class Departamento {
     private String nombre;
 
     private String descripcion;
+    
     //un departamento tiene muchos empleados
     @OneToMany(mappedBy = "departamento")
     private List<Empleado> empleados;
