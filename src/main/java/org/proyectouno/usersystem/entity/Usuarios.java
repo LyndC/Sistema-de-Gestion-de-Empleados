@@ -19,6 +19,9 @@ public class Usuarios {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
+	@Column(unique =true)
+	private String dni;
+	
 	@Column(nullable = false)
     private String nombre;
 	
@@ -28,11 +31,18 @@ public class Usuarios {
     @Column(nullable = false)
     private String password;
     
-    @Column(unique =true)
-    private String dni;
-
+    @Column( unique = true, nullable = false)
     private String email;
-
-    private String role;
+    
+    @Column(name="telefono", length =15)
+    private String telefono;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Rol rol;
+    
+    @Column(nullable = false)
+    private boolean activo = true;
+    
 
 }

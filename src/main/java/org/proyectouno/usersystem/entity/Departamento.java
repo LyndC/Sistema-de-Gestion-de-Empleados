@@ -31,7 +31,7 @@ public class Departamento {
 
     private String descripcion;
     //un departamento tiene muchos empleados
-    @OneToMany(mappedBy = "departamento", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "departamento")
     private List<Empleado> empleados;
     
     @ManyToOne

@@ -1,4 +1,4 @@
-package org.proyectouno.usersystem.controller;
+package org.proyectouno.usersystem.bean;
 
 import java.io.Serializable;
 import java.util.Locale;
@@ -18,7 +18,7 @@ public class LocaleBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        locale = Locale.forLanguageTag("es"); // Idioma por defecto
+        locale = Locale.forLanguageTag("es"); //espaniol por defecto
     }
 
     public void setLanguage(String language) {

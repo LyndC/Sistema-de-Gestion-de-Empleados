@@ -1,5 +1,6 @@
 package org.proyectouno.usersystem.config;
 
+import org.proyectouno.usersystem.entity.Rol;
 import org.proyectouno.usersystem.entity.Usuarios;
 import org.proyectouno.usersystem.repository.UsuariosRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ public class DataLoader implements CommandLineRunner {
             admin.setApellidos("Sistema");
             admin.setDni("12345678A");
             admin.setEmail("admin@proyectouno.com");
-            admin.setRole("ADMIN");
+            admin.setRol(Rol.ADMIN);
             
             // Ciframos la contraseña antes de guardar
             admin.setPassword(passwordEncoder.encode("admin123"));

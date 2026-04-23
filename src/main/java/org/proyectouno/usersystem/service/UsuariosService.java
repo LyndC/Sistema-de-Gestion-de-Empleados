@@ -1,7 +1,10 @@
 package org.proyectouno.usersystem.service;
 
 import lombok.RequiredArgsConstructor;
+import org.proyectouno.usersystem.entity.Empleado;
+import org.proyectouno.usersystem.entity.Rol;
 import org.proyectouno.usersystem.entity.Usuarios;
+import org.proyectouno.usersystem.repository.EmpleadoRepository;
 import org.proyectouno.usersystem.repository.UsuariosRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -11,29 +14,68 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class UsuariosService {
 
-    private final UsuariosRepository usuariosRepository;
-    private final PasswordEncoder passwordEncoder;
+	private final UsuariosRepository usuariosRepository;
+	private final EmpleadoRepository empleadoRepository;
+	private final PasswordEncoder passwordEncoder;
 
-    @Transactional
-    public Usuarios guardar(Usuarios usuario) {
-        // Ciframos la contraseña solo si es nueva o cambió
-        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
-        return usuariosRepository.save(usuario);
-    }
+	/*
+	 * como se hará un formulario para que el empleado se registre, este se guardará
+	 * en usuarios, ya que estan conectados
+	 */
 
-    public List<Usuarios> listarTodos() {
-        return usuariosRepository.findAll();
-    }
+	@Transactional // create
+	public void registrarNuevoEmpleado(Usuarios usuario, Empleado empleado) {
+		// Ciframos la contraseña solo si es nueva o cambió
+		usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
 
-    public Optional<Usuarios> buscarPorDni(String dni) {
-        return usuariosRepository.findByDni(dni);
-    }
+		if (usuario.getRol() == null) {
+			usuario.setRol(Rol.USER);
+		}
 
-    @Transactional
-    public void eliminar(Long id) {
-        usuariosRepository.deleteById(id);
-    }
+		empleado.setUsuario(usuario);
+		empleadoRepository.save(empleado);
+	}
+
+	// read
+	public List<Usuarios> listarTodos() {
+		return usuariosRepository.findAll();
+	}
+
+	// read
+	public Optional<Usuarios> buscarPorDni(String dni) {
+		return usuariosRepository.findByDni(dni);
+	}
+
+	@Transactional // delete(aquí se haría una baja lógica para evitar errores en la DB)
+	public void desactivarUsuario(Long id) {
+		Usuarios usuario = usuariosRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+		usuario.setActivo(false);
+		usuariosRepository.save(usuario);
+
+	}
+
+	@Transactional // actualizar datos
+	public void actualizarDatos(Long id, String newPassword, String nuevoEmail, String nuevoTelefono) {
+		Usuarios usuario = usuariosRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+		usuario.setEmail(nuevoEmail);
+		usuario.setTelefono(nuevoTelefono);
+		if (newPassword != null && !newPassword.isEmpty()) {
+
+			usuario.setPassword(passwordEncoder.encode(newPassword));
+		}
+		usuariosRepository.save(usuario);
+
+	}
+
+	// metodo para un guardado rápido
+	public Usuarios guardar(Usuarios usuario) {
+		return usuariosRepository.save(usuario);
+
+	}
+
 }

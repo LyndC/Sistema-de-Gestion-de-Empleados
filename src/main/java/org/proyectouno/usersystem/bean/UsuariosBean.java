@@ -1,15 +1,17 @@
-package org.proyectouno.usersystem.controller;
+package org.proyectouno.usersystem.bean;
 
 import java.io.Serializable;
 import java.util.List;
-import jakarta.annotation.PostConstruct;
-import jakarta.faces.view.ViewScoped;
-import jakarta.inject.Named;
+
+import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Usuarios;
 import org.proyectouno.usersystem.service.UsuariosService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,15 +32,17 @@ public class UsuariosBean implements Serializable {
 	@Getter
 	@Setter
 	private Usuarios nuevoUsuario;
+	private Empleado nuevoEmpleado;
 
 	@PostConstruct
 	public void init() {
 		nuevoUsuario = new Usuarios();
+		nuevoEmpleado = new Empleado();
 		listaUsuarios = usuariosService.listarTodos();
 	}
 
 	public String registrar() {
-		usuariosService.guardar(nuevoUsuario);
+		usuariosService.registrarNuevoEmpleado(nuevoUsuario, nuevoEmpleado);
 		listaUsuarios = usuariosService.listarTodos(); //refresca tabla
 		nuevoUsuario = new Usuarios(); //limpia formulario
 		return "login?faces-redirect=true";
