@@ -12,7 +12,7 @@ import lombok.Getter;
 @SessionScoped
 public class LocaleBean implements Serializable {
     private static final long serialVersionUID = 1L;
-
+//Este archivo es el selector de idioma por defecto
     @Getter
     private Locale locale;
 
@@ -21,7 +21,7 @@ public class LocaleBean implements Serializable {
         locale = Locale.forLanguageTag("es"); //espaniol por defecto
     }
 
-    public void setLanguage(String language) {
+    public void setLanguage(String language) { //actualizamos el lenguaje al que el usuario elija
         locale = Locale.forLanguageTag(language);
         FacesContext.getCurrentInstance().getViewRoot().setLocale(locale);
     }

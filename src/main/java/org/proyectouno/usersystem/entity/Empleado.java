@@ -17,7 +17,7 @@ public class Empleado {
 
 	@OneToOne(cascade = CascadeType.ALL)
 	@JoinColumn(name = "usuario_id")
-	private Usuarios usuario;
+	private Usuario usuario;
 
 	@ManyToOne
 	@JoinColumn(name = "departamento_id")

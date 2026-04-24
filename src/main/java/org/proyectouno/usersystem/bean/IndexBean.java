@@ -3,7 +3,7 @@ package org.proyectouno.usersystem.bean;
 import java.io.Serializable;
 
 import org.proyectouno.usersystem.service.EmpleadoService;
-import org.proyectouno.usersystem.service.UsuariosService;
+import org.proyectouno.usersystem.service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import jakarta.faces.view.ViewScoped;
@@ -14,7 +14,7 @@ import jakarta.inject.Named;
 public class IndexBean implements Serializable {
 
 	@Autowired
-	private UsuariosService usuarioService;
+	private UsuarioService usuarioService;
 
 	@Autowired
 	private EmpleadoService empleadoService;

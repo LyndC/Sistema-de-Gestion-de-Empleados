@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Usuarios {
+public class Usuario {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -34,7 +34,7 @@ public class Usuarios {
     @Column( unique = true, nullable = false)
     private String email;
     
-    @Column(name="telefono", length =15)
+    @Column(length =15)
     private String telefono;
     
     @Enumerated(EnumType.STRING)

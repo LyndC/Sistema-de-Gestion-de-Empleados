@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface EmpleadoRepository  extends JpaRepository<Empleado, Long>{
 	
-	Optional<Empleado> findByNombre(String nombre);
-	Optional<Empleado> findByDni(String dni);
+	Optional<Empleado> findByUsuarioNombre(String nombre);
+	Optional<Empleado> findByUsuarioDni(String dni);
 	
 }

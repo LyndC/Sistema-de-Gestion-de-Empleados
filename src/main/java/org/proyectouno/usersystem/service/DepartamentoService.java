@@ -20,7 +20,7 @@ public class DepartamentoService {
 	private final CompaniaRepository companiaRepository;
 
 	@Transactional // creamos departamento
-	private void registrarNuevoDepartamento(String nombre, String descripcion, Long idCompania) {
+	public void registrarNuevoDepartamento(String nombre, String descripcion, Long idCompania) {
 		Compania compania = companiaRepository.findById(idCompania)
 				.orElseThrow(() -> new RuntimeException("Compania no encontrada"));
 		Departamento departamento = new Departamento();

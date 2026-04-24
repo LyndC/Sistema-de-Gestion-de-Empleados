@@ -1,28 +1,29 @@
 package org.proyectouno.usersystem.config;
 
 import org.proyectouno.usersystem.entity.Rol;
-import org.proyectouno.usersystem.entity.Usuarios;
-import org.proyectouno.usersystem.repository.UsuariosRepository;
+import org.proyectouno.usersystem.entity.Usuario;
+import org.proyectouno.usersystem.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
 //archivo para cargar los datos del admin de la app
 
+@RequiredArgsConstructor
 @Component
 public class DataLoader implements CommandLineRunner {
 
-    @Autowired
-    private UsuariosRepository usuariosRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    
+    private final UsuarioRepository usuariosRepository;  
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) throws Exception {
         // Buscamos si ya existe el admin por su DNI para no duplicarlo
         if (usuariosRepository.findByDni("12345678A").isEmpty()) {
-            Usuarios admin = new Usuarios();
+            Usuario admin = new Usuario();
             admin.setNombre("Admin");
             admin.setApellidos("Sistema");
             admin.setDni("12345678A");
