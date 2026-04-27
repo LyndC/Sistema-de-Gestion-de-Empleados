@@ -13,17 +13,17 @@ import jakarta.annotation.PostConstruct;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
+@RequiredArgsConstructor
 @Named
 @ViewScoped
 public class UsuarioBean implements Serializable {
 
-	@Autowired
-	private UsuarioService usuariosService;
 	
-	@Autowired
-	private PasswordEncoder passwordEncoder;
+	private final UsuarioService usuarioService;
+	private final PasswordEncoder passwordEncoder;
 
 	@Getter
 	@Setter
@@ -38,18 +38,18 @@ public class UsuarioBean implements Serializable {
 	public void init() {
 		nuevoUsuario = new Usuario();
 		nuevoEmpleado = new Empleado();
-		listaUsuarios = usuariosService.listarTodos();
+		listaUsuarios = usuarioService.listarTodos();
 	}
 
 	public String registrar() {
-		usuariosService.registrarNuevoEmpleado(nuevoUsuario, nuevoEmpleado);
-		listaUsuarios = usuariosService.listarTodos(); //refresca tabla
+		usuarioService.registrarNuevoEmpleado( nuevoEmpleado);
+		listaUsuarios = usuarioService.listarTodos(); //refresca tabla
 		nuevoUsuario = new Usuario(); //limpia formulario
 		return "login?faces-redirect=true";
 	}
 	
 	public String login() {
-		java.util.Optional<Usuario> usuarioEncontrado= usuariosService.buscarPorDni(nuevoUsuario.getDni());
+		java.util.Optional<Usuario> usuarioEncontrado= usuarioService.findByUsername(nuevoUsuario.getUsername());
 		if(usuarioEncontrado.isPresent()) {
 			Usuario u= usuarioEncontrado.get();
 			if(passwordEncoder.matches(nuevoUsuario.getPassword(), u.getPassword())) {

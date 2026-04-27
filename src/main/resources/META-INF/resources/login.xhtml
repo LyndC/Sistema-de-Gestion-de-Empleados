@@ -32,17 +32,17 @@
 		<h:form id="loginForm">
 			<p:panel header="Acceso de Usuarios - Login">
 				<h5>
-					<p:outputLabel for="dni" value="DNI" />
+					<p:outputLabel for="username" value="Username" />
 				</h5>
-				<p:inputText id="dni" value="#{usuariosBean.nuevoUsuario.dni}" required="true" />
+				<p:inputText id="username" value="#{usuarioBean.nuevoUsuario.username}" required="true" />
 
 				<h5>
 					<p:outputLabel for="password" value="Contraseña" />
 				</h5>
-				<p:password id="password" value="#{usuariosBean.nuevoUsuario.password}" toggleMask="true"
+				<p:password id="password" value="#{usuarioBean.nuevoUsuario.password}" toggleMask="true"
 					redisplay="true" />
 				<p:spacer height="20" />
-				<p:commandButton value="Login" action="#{usuariosBean.login()}"
+				<p:commandButton value="Login" action="#{usuarioBean.login()}"
 				style="background-color: #34495e; border-radius: 15px; display: block; 
 				margin: 25px auto 0; border: none; padding: 10px 30 px;"/>
 				

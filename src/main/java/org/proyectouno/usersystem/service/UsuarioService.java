@@ -1,6 +1,8 @@
 package org.proyectouno.usersystem.service;
 
 import lombok.RequiredArgsConstructor;
+
+import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Rol;
 import org.proyectouno.usersystem.entity.Usuario;
@@ -16,67 +18,93 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
-
-	private final UsuarioRepository usuariosRepository;
+	private final UsuarioRepository usuarioRepository;
 	private final EmpleadoRepository empleadoRepository;
 	private final PasswordEncoder passwordEncoder;
 
-	/*
-	 * como se hará un formulario para que el empleado se registre, este se guardará
-	 * en usuarios, ya que estan conectados
-	 */
-
 	@Transactional // create
-	public Usuario registrarNuevoEmpleado(Usuario usuario, Empleado empleado) {
+	public Empleado registrarNuevoEmpleado(Empleado empleado) {
+
 		// Ciframos la contraseña solo si es nueva o cambió
-		usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
+		empleado.setPassword(passwordEncoder.encode(empleado.getPassword()));
 
-		if (usuario.getRol() == null) {
-			usuario.setRol(Rol.USER);
-		}
-
-		empleado.setUsuario(usuario);
-		empleadoRepository.save(empleado);
-		
-		return usuario;
+		return usuarioRepository.save(empleado);
 	}
 
 	// read
 	public List<Usuario> listarTodos() {
-		return usuariosRepository.findAll();
+		return usuarioRepository.findAll();
 	}
 
 	// read
-	public Optional<Usuario> buscarPorDni(String dni) {
-		return usuariosRepository.findByDni(dni);
+	public Optional<Usuario> findByUsername(String username) {
+		return usuarioRepository.findByUsername(username);
+	}
+
+	public Optional<Empleado> findByDni(String dni) {
+		return empleadoRepository.findByDni(dni);
+	}
+
+	public Optional<Empleado> findByNombre(String nombre) {
+		return empleadoRepository.findByNombre(nombre);
+	}
+
+	public Optional<Empleado> findByApellidos(String apellidos) {
+		return empleadoRepository.findByApellidos(apellidos);
+	}
+
+	Optional<Empleado> findByEmail(String email) {
+		return empleadoRepository.findByEmail(email);
+	}
+
+	Optional<Empleado> findByTelefono(String telefono) {
+		return empleadoRepository.findByTelefono(telefono);
+	}
+	
+	public List<Empleado> findByActivo(boolean activo){
+		return empleadoRepository.findByActivo(activo);
+	}
+
+	
+	public List<Empleado> findBySalario(Double salario){
+		return empleadoRepository.findBySalario(salario);
+	}
+
+	
+	public List<Empleado> findByDepartamento(Departamento departamento){
+		return empleadoRepository.findByDepartamento(departamento);
+	}
+
+	
+	public List<Empleado> findByRol(Rol rol){
+		return empleadoRepository.findByRol(rol);
 	}
 
 	@Transactional // delete(aquí se haría una baja lógica para evitar errores en la DB)
 	public void desactivarUsuario(Long id) {
-		Usuario usuario = usuariosRepository.findById(id)
+		Empleado empleado = empleadoRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-		usuario.setActivo(false);
-		usuariosRepository.save(usuario);
+		empleado.setActivo(false);
+		empleadoRepository.save(empleado);
 
 	}
 
 	@Transactional // actualizar datos
-	public void actualizarDatos(Long id, String newPassword, String nuevoEmail, String nuevoTelefono) {
-		Usuario usuario = usuariosRepository.findById(id)
+	public void actualizarDatos(Long id, String newPassword) {
+		Empleado empleado = empleadoRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-		usuario.setEmail(nuevoEmail);
-		usuario.setTelefono(nuevoTelefono);
+
 		if (newPassword != null && !newPassword.isEmpty()) {
 
-			usuario.setPassword(passwordEncoder.encode(newPassword));
+			empleado.setPassword(passwordEncoder.encode(newPassword));
 		}
-		usuariosRepository.save(usuario);
+		empleadoRepository.save(empleado);
 
 	}
 
 	// metodo para un guardado rápido
-	public Usuario guardar(Usuario usuario) {
-		return usuariosRepository.save(usuario);
+	public Empleado guardar(Empleado empleado) {
+		return empleadoRepository.save(empleado);
 
 	}
 

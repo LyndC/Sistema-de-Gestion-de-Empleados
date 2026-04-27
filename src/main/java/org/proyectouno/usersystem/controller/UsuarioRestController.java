@@ -20,21 +20,21 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UsuarioRestController {
 
-    private final UsuarioService usuariosService;
+	private final UsuarioService usuarioService;
 
-    @GetMapping
-    public List<Usuario> getListaUsuarios() {
-    	System.out.println("Lista de Usuarios");
-        return usuariosService.listarTodos();
-    }
-    
-    @GetMapping("/dni/{dni}")
-    public Optional<Usuario> getPorDni(@PathVariable String dni){
-    	return usuariosService.buscarPorDni(dni);
-    }
+	@GetMapping
+	public List<Usuario> getListaUsuarios() {
+		System.out.println("Lista de Usuarios");
+		return usuarioService.listarTodos();
+	}
 
-    @PostMapping
-    public Usuario crear(@RequestBody Usuario usuario) {
-        return usuariosService.registrarNuevoEmpleado(usuario, new Empleado());
-    }
+	@GetMapping("/username/{username}")
+	public Optional<Usuario> getPorUsurname(@PathVariable String username) {
+		return usuarioService.findByUsername(username);
+	}
+
+	@PostMapping
+	public Empleado crear(@RequestBody Empleado empleado ) {
+		return usuarioService.registrarNuevoEmpleado(empleado);
+	}
 }

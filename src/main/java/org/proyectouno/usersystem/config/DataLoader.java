@@ -1,5 +1,8 @@
 package org.proyectouno.usersystem.config;
 
+import java.time.LocalDate;
+
+import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Rol;
 import org.proyectouno.usersystem.entity.Usuario;
 import org.proyectouno.usersystem.repository.UsuarioRepository;
@@ -15,26 +18,33 @@ import lombok.RequiredArgsConstructor;
 @Component
 public class DataLoader implements CommandLineRunner {
 
-    
-    private final UsuarioRepository usuariosRepository;  
-    private final PasswordEncoder passwordEncoder;
+	private final UsuarioRepository usuarioRepository;
+	private final PasswordEncoder passwordEncoder;
 
-    @Override
-    public void run(String... args) throws Exception {
-        // Buscamos si ya existe el admin por su DNI para no duplicarlo
-        if (usuariosRepository.findByDni("12345678A").isEmpty()) {
-            Usuario admin = new Usuario();
-            admin.setNombre("Admin");
-            admin.setApellidos("Sistema");
-            admin.setDni("12345678A");
-            admin.setEmail("admin@proyectouno.com");
-            admin.setRol(Rol.ADMIN);
-            
-            // Ciframos la contraseña antes de guardar
-            admin.setPassword(passwordEncoder.encode("admin123"));
-            
-            usuariosRepository.save(admin);
-            System.out.println("Base de Datos: Usuario ADMIN creado con DNI: 12345678A / Pass: admin123");
-        }
-    }
+	@Override
+	public void run(String... args) throws Exception {
+		
+		if (usuarioRepository.findByUsername("Admin").isEmpty()) {
+			Empleado empAdmin = new Empleado();
+			empAdmin.setDni("12345678A");
+			empAdmin.setNombre("Administrador");
+			empAdmin.setApellidos("Sistema");
+			empAdmin.setEmail("admin.sistema@pruebas.com");
+			empAdmin.setTelefono("612345678");
+			empAdmin.setSalario(0.0);
+			empAdmin.setFechaAlta(LocalDate.now());
+			
+			Usuario admin = new Usuario();
+			admin.setUsername("Admin");
+			admin.setActivo(true);
+			admin.setRol(Rol.ADMIN);
+
+			// Ciframos la contraseña antes de guardar
+			admin.setPassword(passwordEncoder.encode("admin123"));
+			
+
+			usuarioRepository.save(admin);
+			System.out.println("Usuario creado con username:Admin y password:admin123");
+		}
+	}
 }
