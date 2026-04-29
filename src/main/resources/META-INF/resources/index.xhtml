@@ -1,22 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
-	xmlns:p="http://primefaces.org/ui" contentType="text/html">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
+	contentType="text/html">
 <h:head>
-	<title>Página de Inicio!</title>
+	<title>Mi página de Inicio</title>
+	<style>
+body {
+	background-color: #f4f7f6;
+	margin: 0;
+	font-family: Arial, sans-serif;
+}
+
+.container {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 80vh;
+}
+
+.profile-card {
+	width: 450px;
+}
+</style>
 </h:head>
 
-<body>
-	<h1>Bienvenid@ a tu página de Inicio</h1>
-	
-	<p>Nombre</p>
+<h:body>
 	<h:form>
-		<p:commandButton value="Cerrar Sesión" action="/login.xhtml?faces-redirect=true"
-		style="background-color: #34495e; border-radius: 15px;"/>
+		<p:menubar>
+			<p:menuitem value="Inicio" icon="pi pi-home" url="index.xhtml" />
+			<f:facet name="options">
+				<p:commandButton value="Cerrar sesión"
+					action="#{usuarioBean.logout()}"
+					style="background-color: #34495e; border-radius: 15px; display: block; 
+								margin: 25px auto 0; border: none; padding: 10px 30 px;" />
+			</f:facet>
+		</p:menubar>
+
+		<h:outputText value="Estado:" style="font-weight:bold" />
+		<p:tag
+			value="#{usuarioBean.empleadoLogueado.activo ? 'Activo' : 'Inactivo'}"
+			severity="#{usuarioBean.empleadoLogueado.activo ? 'success' : 'danger'}"
+			rounded="true"
+			icon="#{usuarioBean.empleadoLogueado.activo ? 'pi pi-check-circle' : 'pi pi-times-circle'}"
+			style="padding: 5px 15px; font-weight: bold; font-size: 0.9em;" />
+
+		<h1 style="text-align: center; color: #34495e;">Hola
+			#{usuarioBean.nuevoEmpleado.nombre}, bienvenid@ a tu perfil</h1>
+
+		<div class="container">
+			<p:panel header="Datos Personales" styleClass="profile-card">
+				<h:panelGrid columns="2" cellpadding="7">
+					<h:outputText value="Nombre:" style="font-weight:bold" />
+					<h:outputText value="#{usuarioBean.empleadoLogueado.nombre}" />
+
+					<h:outputText value="Apellidos:" style="font-weight:bold" />
+					<h:outputText value="#{usuarioBean.empleadoLogueado.apellidos}" />
+
+					<h:outputText value="DNI:" style="font-weight:bold" />
+					<h:outputText value="#{usuarioBean.empleadoLogueado.dni}" />
+
+					<h:outputText value="Email:" style="font-weight:bold" />
+					<h:outputText value="#{usuarioBean.empleadoLogueado.email}" />
+
+					<h:outputText value="Teléfono:" style="font-weight:bold" />
+					<h:outputText value="#{usuarioBean.empleadoLogueado.telefono}" />
+
+
+
+				</h:panelGrid>
+			</p:panel>
+		</div>
+
 	</h:form>
-
-
-
-</body>
+</h:body>
 
 </html>

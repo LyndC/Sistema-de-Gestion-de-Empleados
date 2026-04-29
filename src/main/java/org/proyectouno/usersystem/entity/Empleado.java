@@ -33,12 +33,12 @@ public class Empleado extends Usuario {
 	private String telefono;
 
 	@Column(nullable = false)
-	private Double salario;
+	private Double salario = 0.0;
 
 	@ManyToOne
-	@JoinColumn(name = "departamento_id")
+	@JoinColumn(name = "departamento_id", nullable = true)
 	private Departamento departamento;
 
 	@Column(name = "fecha_alta")
-	private LocalDate fechaAlta;
+	private LocalDate fechaAlta = LocalDate.now();
 }

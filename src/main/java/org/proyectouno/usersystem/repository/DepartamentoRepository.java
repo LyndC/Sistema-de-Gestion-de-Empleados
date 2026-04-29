@@ -13,6 +13,8 @@ public interface DepartamentoRepository extends JpaRepository<Departamento, Long
 	List<Departamento> findByCompaniaId(Long companiaId);
 	List<Departamento> findByCompaniaNombre(String companiaNombre);
 	
+	List<Departamento> findByActivoTrue();
+	
 	
 	
 	

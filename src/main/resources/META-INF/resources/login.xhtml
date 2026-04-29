@@ -34,12 +34,12 @@
 				<h5>
 					<p:outputLabel for="username" value="Username" />
 				</h5>
-				<p:inputText id="username" value="#{usuarioBean.nuevoUsuario.username}" required="true" />
+				<p:inputText id="username" value="#{usuarioBean.usuarioLogin.username}" required="true" />
 
 				<h5>
 					<p:outputLabel for="password" value="Contraseña" />
 				</h5>
-				<p:password id="password" value="#{usuarioBean.nuevoUsuario.password}" toggleMask="true"
+				<p:password id="password" value="#{usuarioBean.usuarioLogin.password}" toggleMask="true"
 					redisplay="true" />
 				<p:spacer height="20" />
 				<p:commandButton value="Login" action="#{usuarioBean.login()}"

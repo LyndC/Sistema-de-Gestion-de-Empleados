@@ -24,6 +24,9 @@ public class Compania {
     private String nombre;
 
     private String cif; 
+    
+    @Column(nullable = false)
+    private boolean activo = true;
 
     @OneToMany(mappedBy = "compania")
     private List<Departamento> departamentos;

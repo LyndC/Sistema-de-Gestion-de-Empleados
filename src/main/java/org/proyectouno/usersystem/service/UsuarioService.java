@@ -28,7 +28,7 @@ public class UsuarioService {
 		// Ciframos la contraseña solo si es nueva o cambió
 		empleado.setPassword(passwordEncoder.encode(empleado.getPassword()));
 
-		return usuarioRepository.save(empleado);
+		return empleadoRepository.save(empleado);
 	}
 
 	// read
@@ -106,6 +106,12 @@ public class UsuarioService {
 	public Empleado guardar(Empleado empleado) {
 		return empleadoRepository.save(empleado);
 
+	}
+
+	public void eliminar(Long id) {
+		// TODO Auto-generated method stub
+		
+		
 	}
 
 }

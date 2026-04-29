@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
+	contentType="text/html">
+
+<h:head>
+	<title>Panel de Administración</title>
+	<style>
+body {
+	background-color: #f4f7f6;
+	margin: 20px;
+	font-family: Arial, sans-serif;
+}
+
+.header-admin {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20px;
+}
+</style>
+</h:head>
+
+<h:body>
+	<h:form id="form">
+		<p:growl id="msgs" showDetail="true" />
+
+		<div class="header-admin">
+			<h2>Panel de Control Corporativo</h2>
+			<div>
+				<h:outputText value="Admin: #{usuarioBean.empleadoLogueado.nombre} "
+					style="margin-right:15px; font-weight:bold" />
+				<p:commandButton value="Cerrar Sesión"
+					action="#{usuarioBean.logout()}" icon="pi pi-sign-out"
+					styleClass="ui-button-danger" />
+			</div>
+		</div>
+
+		<p:tabView>
+			<p:tab title="Usuarios">
+				<p:dataTable id="usuariosDT" var="user"
+					value="#{adminBean.listaUsuarios}" paginator="true" rows="10"
+					rowKey="#{user.id}">
+
+					<p:column headerText="Username">
+						<h:outputText value="#{user.username}" />
+					</p:column>
+
+					<p:column headerText="Rol">
+						<p:tag value="#{user.rol}"
+							severity="#{user.rol == 'ADMIN' ? 'help' : 'info'}" />
+					</p:column>
+
+					<p:column headerText="Departamento">
+						<p:selectOneMenu value="#{user.departamento}"
+							converter="#{entityConverter}">
+							<f:selectItem itemLabel="Sin asignar" itemValue="#{null}" />
+							<f:selectItems value="#{adminBean.listaDepartamentos}" var="dep"
+								itemLabel="#{dep.nombre}" itemValue="#{dep}" />
+							<p:ajax event="change"
+								listener="#{adminBean.actualizarUsuario(user)}"
+								update=":form:msgs" />
+						</p:selectOneMenu>
+					</p:column>
+
+					<p:column headerText="Acciones">
+						<p:commandButton icon="pi pi-trash"
+							class="ui-button-warning rounded-button"
+							action="#{adminBean.eliminarUsuario(user.id)}"
+							update="usuariosDT :form:msgs">
+							<p:confirm header="Confirmar" message="¿Eliminar usuario?" />
+						</p:commandButton>
+					</p:column>
+				</p:dataTable>
+			</p:tab>
+
+			<p:tab title="Compañías">
+				<p:dataTable id="companiasDT" var="comp"
+					value="#{adminBean.listaCompanias}">
+					<p:column headerText="Nombre">#{comp.nombre}</p:column>
+					<p:column headerText="CIF">#{comp.cif}</p:column>
+				</p:dataTable>
+			</p:tab>
+
+			<p:tab title="Departamentos">
+				<p:dataTable id="deptosDT" var="d"
+					value="#{adminBean.listaDepartamentos}">
+					<p:column headerText="Nombre">#{d.nombre}</p:column>
+					<p:column headerText="Compañía">#{d.compania.nombre}</p:column>
+				</p:dataTable>
+			</p:tab>
+		</p:tabView>
+
+		<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+			<p:commandButton value="No" type="button"
+				styleClass="ui-confirmdialog-no ui-button-flat" />
+			<p:commandButton value="Sí" type="button"
+				styleClass="ui-confirmdialog-yes" />
+		</p:confirmDialog>
+	</h:form>
+</h:body>
+</html>

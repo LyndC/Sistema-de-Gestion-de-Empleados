@@ -25,16 +25,16 @@ public class DataLoader implements CommandLineRunner {
 	public void run(String... args) throws Exception {
 		
 		if (usuarioRepository.findByUsername("Admin").isEmpty()) {
-			Empleado empAdmin = new Empleado();
-			empAdmin.setDni("12345678A");
-			empAdmin.setNombre("Administrador");
-			empAdmin.setApellidos("Sistema");
-			empAdmin.setEmail("admin.sistema@pruebas.com");
-			empAdmin.setTelefono("612345678");
-			empAdmin.setSalario(0.0);
-			empAdmin.setFechaAlta(LocalDate.now());
+			Empleado admin = new Empleado();
+			admin.setDni("12345678A");
+			admin.setNombre("Administrador");
+			admin.setApellidos("Sistema");
+			admin.setEmail("admin.sistema@pruebas.com");
+			admin.setTelefono("612345678");
+			admin.setSalario(0.0);
+			admin.setFechaAlta(LocalDate.now());
 			
-			Usuario admin = new Usuario();
+		
 			admin.setUsername("Admin");
 			admin.setActivo(true);
 			admin.setRol(Rol.ADMIN);

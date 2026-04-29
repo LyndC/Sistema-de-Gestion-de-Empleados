@@ -34,20 +34,20 @@ public class DepartamentoService {
 	}
 
 	// métodos read
-	private List<Departamento> listarTodos() {
+	public List<Departamento> listarTodos() {
 		return departamentoRepository.findAll();
 	}
 
-	private Optional<Departamento> findById(Long id) {
+	public Optional<Departamento> findById(Long id) {
 		return departamentoRepository.findById(id);
 	}
 
-	private Optional<Departamento> findByNombre(String nombre) {
+	public Optional<Departamento> findByNombre(String nombre) {
 		return departamentoRepository.findByNombre(nombre);
 	}
 
 	@Transactional // update
-	private void actualizarDepartamento(Long id, String nuevoNombre, String nuevaDescripcion) {
+	public void actualizarDepartamento(Long id, String nuevoNombre, String nuevaDescripcion) {
 		Departamento departamento = departamentoRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Departamento no encontrado"));
 		departamento.setNombre(nuevoNombre);
@@ -55,14 +55,27 @@ public class DepartamentoService {
 
 		departamentoRepository.save(departamento);
 	}
+	
+	@Transactional
+	public void guardar(Departamento departamento) {
+		// TODO Auto-generated method stub
+		if (departamento == null) {
+            throw new IllegalArgumentException("El departamento no puede ser nulo");
+        }
+        departamentoRepository.save(departamento);
+    
+		
+	}
 
 	@Transactional
-	private void eliminarDepartamento(Long id) {
+	public void eliminarDepartamento(Long id) { //baja lógica	
 		Departamento departamento = departamentoRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Departamento no encontrado"));
 
-		departamentoRepository.deleteById(id);
+		departamento.setActivo(false);
+		departamentoRepository.save(departamento);
 
 	}
+	
 
 }

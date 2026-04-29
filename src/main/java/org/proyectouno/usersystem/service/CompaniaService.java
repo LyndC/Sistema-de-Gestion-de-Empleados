@@ -52,7 +52,15 @@ public class CompaniaService {
 	public void bajaCompania(Long id) {
 		Compania compania = companiaRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Compañia no encontrada"));
-		companiaRepository.deleteById(id);
+		
+		compania.setActivo(false);
+		companiaRepository.save(compania);
+	}
+	
+	@Transactional
+	public void guardar(Compania companiaSeleccionada) {
+		companiaRepository.save(companiaSeleccionada);
+		
 	}
 
 }

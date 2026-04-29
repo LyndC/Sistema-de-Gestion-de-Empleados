@@ -34,6 +34,9 @@ public class Departamento {
 
     private String descripcion;
     
+    @Column(nullable = false)
+    private boolean activo = true;
+    
     //un departamento tiene muchos empleados
     @OneToMany(mappedBy = "departamento")
     private List<Empleado> empleados;
