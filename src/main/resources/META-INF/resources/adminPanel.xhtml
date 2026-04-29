@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
-	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
-	contentType="text/html">
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
 
 <h:head>
 	<title>Panel de Administración</title>
@@ -19,6 +18,17 @@ body {
 	align-items: center;
 	margin-bottom: 20px;
 }
+
+.btn-custom-blue {
+	background-color: #34495e !important;
+	border-color: #34495e !important;
+	color: #ffffff !important;
+}
+
+.btn-custom-blue:hover {
+	background-color: #2c3e50 !important;
+	border-color: #2c3e50 !important;
+}
 </style>
 </h:head>
 
@@ -33,64 +43,233 @@ body {
 					style="margin-right:15px; font-weight:bold" />
 				<p:commandButton value="Cerrar Sesión"
 					action="#{usuarioBean.logout()}" icon="pi pi-sign-out"
-					styleClass="ui-button-danger" />
+					styleClass="rounded-button btn-custom-blue" process="@this" />
 			</div>
 		</div>
 
-		<p:tabView>
+		<p:toolbar style="margin-bottom: 20px;">
+			<p:toolbarGroup>
+				<p:commandButton value="Nueva Compañía" icon="pi pi-briefcase"
+					oncomplete="PF('dlgCompania').show()"
+					styleClass="ui-button-success rounded-button"
+					style="margin-right: 10px;" />
+
+				<p:commandButton value="Nuevo Departamento" icon="pi pi-building"
+					oncomplete="PF('dlgDepto').show()"
+					styleClass="ui-button-help rounded-button"
+					style="margin-right: 10px;" />
+
+				<p:commandButton value="Nuevo Usuario" icon="pi pi-user-plus"
+					oncomplete="PF('dlgUsuario').show()"
+					styleClass="ui-button-primary rounded-button" />
+			</p:toolbarGroup>
+		</p:toolbar>
+
+		<p:tabView id="tabPrincipal">
 			<p:tab title="Usuarios">
 				<p:dataTable id="usuariosDT" var="user"
-					value="#{adminBean.listaUsuarios}" paginator="true" rows="10"
-					rowKey="#{user.id}">
-
-					<p:column headerText="Username">
-						<h:outputText value="#{user.username}" />
-					</p:column>
-
+					value="#{adminBean.listaUsuarios}" paginator="true" rows="10">
+					<p:column headerText="Username">#{user.username}</p:column>
 					<p:column headerText="Rol">
-						<p:tag value="#{user.rol}"
-							severity="#{user.rol == 'ADMIN' ? 'help' : 'info'}" />
+						<p:tag value="#{user.rol}" severity="info" />
 					</p:column>
-
-					<p:column headerText="Departamento">
-						<p:selectOneMenu value="#{user.departamento}"
-							converter="#{entityConverter}">
-							<f:selectItem itemLabel="Sin asignar" itemValue="#{null}" />
-							<f:selectItems value="#{adminBean.listaDepartamentos}" var="dep"
-								itemLabel="#{dep.nombre}" itemValue="#{dep}" />
-							<p:ajax event="change"
-								listener="#{adminBean.actualizarUsuario(user)}"
-								update=":form:msgs" />
-						</p:selectOneMenu>
-					</p:column>
-
-					<p:column headerText="Acciones">
-						<p:commandButton icon="pi pi-trash"
-							class="ui-button-warning rounded-button"
-							action="#{adminBean.eliminarUsuario(user.id)}"
-							update="usuariosDT :form:msgs">
-							<p:confirm header="Confirmar" message="¿Eliminar usuario?" />
+					<p:column headerText="Editar"
+						style="width: 50px; text-align: center;">
+						<p:commandButton icon="pi pi-pencil" update=":form:pgUsuario"
+							oncomplete="PF('dlgUsuario').show()" process="@this"
+							styleClass="rounded-button ui-button-warning ui-button-flat">
+							<f:setPropertyActionListener value="#{user}"
+								target="#{adminBean.nuevoEmpleado}" />
 						</p:commandButton>
+					</p:column>
+					<p:column headerText="Estado"
+						style="text-align: center; width: 120px;">
+						<p:selectBooleanButton value="#{user.activo}" onLabel="Activo"
+							offLabel="Inactivo" onIcon="pi pi-check" offIcon="pi pi-times"
+							disabled="#{user.rol eq 'ADMIN'}"
+							styleClass="rounded-button #{user.activo ? 'ui-button-success' : 'ui-button-danger'}">
+							<p:ajax listener="#{adminBean.cambiarEstado(user)}"
+								update="@this :form:msgs" />
+						</p:selectBooleanButton>
 					</p:column>
 				</p:dataTable>
 			</p:tab>
 
 			<p:tab title="Compañías">
 				<p:dataTable id="companiasDT" var="comp"
-					value="#{adminBean.listaCompanias}">
+					value="#{adminBean.listaCompanias}" paginator="true" rows="10">
 					<p:column headerText="Nombre">#{comp.nombre}</p:column>
 					<p:column headerText="CIF">#{comp.cif}</p:column>
+					<p:column headerText="Estado"
+						style="text-align: center; width: 120px;">
+						<p:selectBooleanButton value="#{comp.activo}" onLabel="Activo"
+							offLabel="Inactivo" onIcon="pi pi-check" offIcon="pi pi-times"
+							styleClass="rounded-button #{comp.activo eq true ? 'ui-button-success' : 'ui-button-danger'}">
+							<p:ajax listener="#{adminBean.cambiarEstadoCompania(comp)}"
+								update="@this :form:msgs" />
+						</p:selectBooleanButton>
+					</p:column>
 				</p:dataTable>
 			</p:tab>
 
 			<p:tab title="Departamentos">
 				<p:dataTable id="deptosDT" var="d"
-					value="#{adminBean.listaDepartamentos}">
+					value="#{adminBean.listaDepartamentos}" paginator="true" rows="10">
 					<p:column headerText="Nombre">#{d.nombre}</p:column>
 					<p:column headerText="Compañía">#{d.compania.nombre}</p:column>
+					<p:column headerText="Estado"
+						style="text-align: center; width: 120px;">
+						<p:column headerText="Estado"
+							style="text-align: center; width: 120px;">
+							<p:selectBooleanButton value="#{d.activo}" onLabel="Activo"
+								offLabel="Inactivo" onIcon="pi pi-check" offIcon="pi pi-times"
+								styleClass="rounded-button #{d.activo ? 'ui-button-success' : 'ui-button-danger'}">
+								<p:ajax listener="#{adminBean.cambiarEstadoDepartamento(d)}"
+									update="@this :form:msgs" />
+							</p:selectBooleanButton>
+						</p:column>
+					</p:column>
 				</p:dataTable>
 			</p:tab>
 		</p:tabView>
+
+		<p:dialog header="Registrar Nuevo Usuario" widgetVar="dlgUsuario"
+			modal="true" responsive="true" width="550" fitViewport="true">
+
+			<div style="max-height: 400px; overflow-y: auto; padding: 10px;">
+				<h:panelGrid columns="2" cellpadding="7" id="pgUsuario"
+					style="width: 100%">
+
+					<p:outputLabel for="u_user" value="Username:" />
+					<p:inputText id="u_user"
+						value="#{adminBean.nuevoEmpleado.username}" required="true" />
+
+					<p:outputLabel for="u_pass" value="Password:" />
+					<p:password id="u_pass" value="#{adminBean.nuevoEmpleado.password}"
+						required="true" feedback="false" />
+
+					<p:outputLabel for="u_rol" value="Rol:" />
+					<p:selectOneMenu id="u_rol" value="#{adminBean.nuevoEmpleado.rol}"
+						required="true">
+						<f:selectItem itemLabel="Seleccione Rol" itemValue="" />
+						<f:selectItem itemLabel="ADMINISTRADOR" itemValue="ADMIN" />
+						<f:selectItem itemLabel="USUARIO" itemValue="USER" />
+					</p:selectOneMenu>
+
+					<p:outputLabel for="u_nom" value="Nombre:" />
+					<p:inputText id="u_nom" value="#{adminBean.nuevoEmpleado.nombre}"
+						required="true" />
+
+					<p:outputLabel for="u_ape" value="Apellidos:" />
+					<p:inputText id="u_ape"
+						value="#{adminBean.nuevoEmpleado.apellidos}" required="true" />
+
+					<p:outputLabel for="u_dni" value="DNI:" />
+					<p:inputText id="u_dni" value="#{adminBean.nuevoEmpleado.dni}"
+						required="true" />
+
+					<p:outputLabel for="u_email" value="Email:" />
+					<p:inputText id="u_email" value="#{adminBean.nuevoEmpleado.email}"
+						required="true" />
+
+					<p:outputLabel for="u_tel" value="Teléfono:" />
+					<p:inputText id="u_tel" value="#{adminBean.nuevoEmpleado.telefono}"
+						required="true" />
+
+					<p:outputLabel for="u_sal" value="Salario:" />
+					<p:inputNumber id="u_sal"
+						value="#{adminBean.nuevoEmpleado.salario}" symbol=" €"
+						symbolPosition="s" />
+
+					<p:outputLabel for="u_fec" value="Fecha Alta:" />
+					<p:datePicker id="u_fec"
+						value="#{adminBean.nuevoEmpleado.fechaAlta}" showIcon="true" />
+
+					<p:outputLabel for="u_cia" value="Compañía:" />
+					<p:selectOneMenu id="u_cia"
+						value="#{adminBean.companiaSeleccionada}"
+						converter="#{entityConverter}">
+						<f:selectItem itemLabel="Seleccione Compañía" itemValue="#{null}" />
+						<f:selectItems value="#{adminBean.listaCompanias}" var="c"
+							itemLabel="#{c.nombre}" itemValue="#{c}" />
+						<p:ajax update="u_dep"
+							listener="#{adminBean.filtrarDeptosPorCompania()}" />
+					</p:selectOneMenu>
+
+					<p:outputLabel for="u_dep" value="Departamento:" />
+					<p:selectOneMenu id="u_dep"
+						value="#{adminBean.nuevoEmpleado.departamento}"
+						converter="#{entityConverter}">
+						<f:selectItem itemLabel="Seleccione Departamento"
+							itemValue="#{null}" />
+						<f:selectItems value="#{adminBean.listaDepartamentos}" var="d"
+							itemLabel="#{d.nombre}" itemValue="#{d}" />
+					</p:selectOneMenu>
+
+				</h:panelGrid>
+			</div>
+
+			<f:facet name="footer">
+				<p:commandButton value="Guardar Usuario"
+					action="#{adminBean.registrarNuevoEmpleado()}"
+					process="pgUsuario @this"
+					update="msgs :form:tabPrincipal:usuariosDT pgUsuario"
+					oncomplete="if (!args.validationFailed) PF('dlgUsuario').hide()"
+					styleClass="ui-button-info" icon="pi pi-save" />
+
+				<p:commandButton value="Cancelar" onclick="PF('dlgUsuario').hide()"
+					type="button" styleClass="ui-button-secondary ui-button-flat" />
+			</f:facet>
+		</p:dialog>
+
+		<p:dialog header="Registrar Compañía" widgetVar="dlgCompania"
+			modal="true" responsive="true">
+			<h:panelGrid columns="2" cellpadding="7" id="pgComp">
+				<p:outputLabel for="c_nom" value="Nombre:" />
+				<p:inputText id="c_nom"
+					value="#{adminBean.companiaSeleccionada.nombre}" required="true" />
+				<p:outputLabel for="c_cif" value="CIF:" />
+				<p:inputText id="c_cif"
+					value="#{adminBean.companiaSeleccionada.cif}" required="true" />
+			</h:panelGrid>
+			<f:facet name="footer">
+				<p:commandButton value="Guardar"
+					action="#{adminBean.registrarNuevaCompania()}"
+					process="pgComp @this"
+					update="msgs :form:tabPrincipal:companiasDT pgComp :form:pgDepto"
+					oncomplete="if (!args.validationFailed) PF('dlgCompania').hide()" />
+			</f:facet>
+		</p:dialog>
+
+		<p:dialog header="Nuevo Departamento" widgetVar="dlgDepto"
+			modal="true" responsive="true">
+			<h:panelGrid columns="2" cellpadding="7" id="pgDepto">
+				<p:outputLabel for="d_nom" value="Nombre:" />
+				<p:inputText id="d_nom"
+					value="#{adminBean.deptoSeleccionado.nombre}" required="true" />
+
+
+				<p:outputLabel for="d_desc" value="Descripción:" />
+				<p:inputTextarea id="d_desc"
+					value="#{adminBean.deptoSeleccionado.descripcion}" rows="3"
+					cols="30" autoResize="false" />
+				<p:outputLabel for="d_comp" value="Compañía:" />
+				<p:selectOneMenu id="d_comp"
+					value="#{adminBean.deptoSeleccionado.compania}"
+					converter="#{entityConverter}">
+					<f:selectItems value="#{adminBean.listaCompanias}" var="c"
+						itemLabel="#{c.nombre}" itemValue="#{c}" />
+
+				</p:selectOneMenu>
+			</h:panelGrid>
+			<f:facet name="footer">
+				<p:commandButton value="Guardar"
+					action="#{adminBean.registrarNuevoDepartamento()}"
+					process="pgDepto @this"
+					update="msgs :form:tabPrincipal:deptosDT pgDepto"
+					oncomplete="if (!args.validationFailed) PF('dlgDepto').hide()" />
+			</f:facet>
+		</p:dialog>
 
 		<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
 			<p:commandButton value="No" type="button"
@@ -98,6 +277,80 @@ body {
 			<p:commandButton value="Sí" type="button"
 				styleClass="ui-confirmdialog-yes" />
 		</p:confirmDialog>
+		<p:dialog id="dlgEditarUsuario" header="Editar Datos de Usuario"
+			widgetVar="dlgEditarUsuario" modal="true" responsive="true"
+			width="550">
+			<div style="max-height: 400px; overflow-y: auto; padding: 10px;">
+				<h:panelGrid columns="2" cellpadding="7" id="pgEditar">
+					<p:outputLabel value="Username:" />
+					<p:inputText value="#{adminBean.nuevoEmpleado.username}"
+						disabled="true" />
+					<p:outputLabel value="Nombre:" />
+					<p:inputText value="#{adminBean.nuevoEmpleado.nombre}" />
+
+					<p:outputLabel value="Apellidos:" />
+					<p:inputText value="#{adminBean.nuevoEmpleado.apellidos}" />
+
+					<p:outputLabel value="DNI:" />
+					<p:inputText value="#{adminBean.nuevoEmpleado.dni}" />
+
+					<p:outputLabel value="Email:" />
+					<p:inputText value="#{adminBean.nuevoEmpleado.email}" />
+
+					<p:outputLabel value="Teléfono:" />
+					<p:inputText value="#{adminBean.nuevoEmpleado.telefono}" />
+
+					<p:outputLabel value="Salario:" style="font-weight:bold" />
+					<p:inputNumber value="#{adminBean.nuevoEmpleado.salario}"
+						symbol=" €" symbolPosition="s" decimalSeparator=","
+						thousandSeparator="." />
+
+					<p:outputLabel value="Rol:" />
+					<p:selectOneMenu value="#{adminBean.nuevoEmpleado.rol}"
+                 disabled="#{adminBean.nuevoEmpleado.rol.name() eq 'ADMIN'}">
+    <f:selectItem itemLabel="ADMINISTRADOR" itemValue="ADMIN" />
+    <f:selectItem itemLabel="USUARIO" itemValue="USER" />
+</p:selectOneMenu>
+
+					<p:outputLabel for="u_cia_edit" value="Compañía:"
+						style="font-weight:bold" />
+					<p:selectOneMenu id="u_cia_edit"
+						value="#{adminBean.companiaSeleccionada}"
+						converter="#{entityConverter}">
+						<f:selectItem itemLabel="Seleccione Compañía" itemValue="#{null}" />
+						<f:selectItems value="#{adminBean.listaCompanias}" var="c"
+							itemLabel="#{c.nombre}" itemValue="#{c}" />
+						<p:ajax update="u_dep_edit"
+							listener="#{adminBean.filtrarDeptosPorCompania()}" />
+					</p:selectOneMenu>
+
+					<p:outputLabel for="u_dep_edit" value="Departamento:"
+						style="font-weight:bold" />
+					<p:selectOneMenu id="u_dep_edit"
+						value="#{adminBean.nuevoEmpleado.departamento}"
+						converter="#{entityConverter}">
+						<f:selectItem itemLabel="Seleccione Departamento"
+							itemValue="#{null}" />
+						<f:selectItems value="#{adminBean.listaDepartamentos}" var="d"
+							itemLabel="#{d.nombre}" itemValue="#{d}" />
+					</p:selectOneMenu>
+
+					<p:outputLabel for="u_fec_edit" value="Fecha de Alta:"
+						style="font-weight:bold" />
+					<p:datePicker id="u_fec_edit"
+						value="#{adminBean.nuevoEmpleado.fechaAlta}" showIcon="true"
+						pattern="dd/MM/yyyy" locale="es" />
+
+				</h:panelGrid>
+			</div>
+			<f:facet name="footer">
+				<p:commandButton value="Actualizar Cambios"
+					action="#{adminBean.actualizarUsuario(adminBean.nuevoEmpleado)}"
+					update="msgs :form:tabPrincipal:usuariosDT"
+					oncomplete="PF('dlgEditarUsuario').hide()"
+					styleClass="ui-button-success" icon="pi pi-save" />
+			</f:facet>
+		</p:dialog>
 	</h:form>
 </h:body>
 </html>
