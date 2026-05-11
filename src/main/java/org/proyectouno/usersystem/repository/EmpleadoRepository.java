@@ -4,10 +4,13 @@ import java.util.List;
 import java.util.Optional;
 
 import org.proyectouno.usersystem.entity.Empleado;
+import org.proyectouno.usersystem.entity.Estado;
 import org.proyectouno.usersystem.entity.Rol;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
 
 
@@ -30,9 +33,7 @@ public interface EmpleadoRepository  extends JpaRepository<Empleado, Long>{
 	Optional<Empleado> findByTelefono(String telefono);
 	
 
-
-	@Query("SELECT e FROM Empleado e WHERE e.activo = :activo")
-	List<Empleado> findByActivo(boolean activo);
+	List<Empleado> findByEstado(Estado estado);
 
 	@Query("SELECT e FROM Empleado e WHERE e.salario = :salario")
 	List<Empleado> findBySalario(Double salario);
@@ -43,6 +44,19 @@ public interface EmpleadoRepository  extends JpaRepository<Empleado, Long>{
 	@Query("SELECT e FROM Empleado e WHERE e.rol = :rol")
 	List<Empleado> findByRol(Rol rol);
 	
+	@Query("SELECT e FROM Empleado e WHERE " +
+		       "(:nombre IS NULL OR LOWER(e.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))) AND " +
+		       "(:apellidos IS NULL OR LOWER(e.apellidos) LIKE LOWER(CONCAT('%', :apellidos, '%'))) AND " +
+		       "(:dni IS NULL OR e.dni LIKE CONCAT('%', :dni, '%')) AND " +
+		       "(:estado IS NULL OR e.estado = :estado) AND " +
+        "(:departamento IS NULL OR e.departamento = :departamento)")
+	List<Empleado> buscarConFiltros(
+		    @Param("nombre") String nombre, 
+		    @Param("apellidos") String apellidos, 
+		    @Param("dni") String dni, 
+		    @Param("estado") Estado estado,
+		    @Param("departamento") Departamento departamento
+		);
 	
 	
 	

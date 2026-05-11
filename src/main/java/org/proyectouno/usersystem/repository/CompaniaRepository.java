@@ -2,17 +2,35 @@ package org.proyectouno.usersystem.repository;
 
 import java.util.List;
 import java.util.Optional;
+
 import org.proyectouno.usersystem.entity.Compania;
+import org.proyectouno.usersystem.entity.Estado;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 public interface CompaniaRepository extends JpaRepository<Compania, Long> {
-	Optional<Compania> findById(Long id);
+
+	@Query("SELECT c FROM Compania c WHERE c.nombre = :nombre")
 	Optional<Compania> findByNombre(String nombre);
+
+	@Query("SELECT c FROM Compania c WHERE c.cif = :cif")
 	Optional<Compania> findByCif(String cif);
-	
-	List<Compania> findByActivoTrue();
-	
-	
+
+	@Query("SELECT c FROM Compania c WHERE c.estado = :estado")
+	List<Compania> findByEstado(Estado estado);
+
+	@Query("SELECT c From Compania c WHERE c.nombre= :nombre AND c.cif = :cif AND c.estado = :estado")
+	List<Compania> findByNombreCifAndEstado(String nombre, String cif, Estado estado);
+
+	@Query("SELECT c FROM Compania c LEFT JOIN FETCH c.departamentos")
+	List<Compania> findAllWithDepartamentos();
+
+	@Query("""
+			SELECT c FROM Compania c
+			WHERE (:nombre IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')))
+			AND (:cif IS NULL OR c.cif LIKE CONCAT('%', :cif, '%'))
+			AND (:estado IS NULL OR c.estado = :estado)
+			""")
+	List<Compania> buscar(String nombre, String cif, Estado estado);
 
 }
-

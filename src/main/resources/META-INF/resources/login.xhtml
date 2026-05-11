@@ -1,30 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
-	xmlns:p="http://primefaces.org/ui" contentType="text/html">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui"
+	contentType="text/html">
 
 <h:head>
 	<title>Login</title>
 	<style>
-		body {
-			background-color: #f4f7f6;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			height: 100vh;
-			margin: 0;
-			font-family: Arial, sans-serif;
+body {
+	background-color: #f4f7f6;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+	margin: 0;
+	font-family: Arial, sans-serif;
+}
 
-		}
+.body button.ui-button {
+	margin-right: .5rem;
+}
 
-		.body button.ui-button {
-			margin-right: .5rem;
-		}
+.login-container {
+	width: 350px;
+}
 
-		.login-container {
-			width: 350px;
-		}
-	</style>
+.ui-inputtext, .ui-password, .ui-password input {
+	width: 100%;
+}
+
+.ui-password {
+	display: block;
+}
+
+.ui-inputfield {
+	box-sizing: border-box;
+}
+
+.ui-panel-content {
+    padding: 30px 20px; 
+}
+
+h5:first-of-type {
+    margin-top: 0;
+}
+
+h5 {
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.ui-panel-content {
+    padding: 20px;
+}
+
+.ui-commandbutton {
+    margin-top: 20px;
+}
+
+.ui-panel-content {
+    padding-top: 30px;
+    padding-bottom: 30px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+</style>
 </h:head>
 
 <h:body>
@@ -32,29 +72,27 @@
 		<h:form id="loginForm">
 			<p:panel header="Acceso de Usuarios - Login">
 				<h5>
-					<p:outputLabel for="username" value="Username" />
+					<p:outputLabel for="username" value="Usuario" />
 				</h5>
-				<p:inputText id="username" value="#{usuarioBean.usuarioLogin.username}" required="true" />
+				<p:inputText id="username"
+					value="#{usuarioBean.usuarioLogin.username}" required="true" />
 
 				<h5>
 					<p:outputLabel for="password" value="Contraseña" />
 				</h5>
-				<p:password id="password" value="#{usuarioBean.usuarioLogin.password}" toggleMask="true"
+				<p:password id="password"
+					value="#{usuarioBean.usuarioLogin.password}" toggleMask="true"
 					redisplay="true" />
 				<p:spacer height="20" />
 				<p:commandButton value="Login" action="#{usuarioBean.login()}"
-				style="background-color: #34495e; border-radius: 15px; display: block; 
-				margin: 25px auto 0; border: none; padding: 10px 30 px;"/>
-				
+					style="background-color: #34495e; border-radius: 15px; display: block; 
+				margin: 25px auto 0; border: none; padding: 10px 30 px;" />
+
 				<div style="text-align: center; margin-top: 15px;">
 					<p:commandLink value="¿Olvidaste tu contraseña?"
-					action="recuperar?faces-redirect=true" inmediate="true"
-					style="color: #34495e; font-size: 0.8em; text-decoration: none;"/>
-					<br/>
-					<br/>
-					<p:commandLink value="Crear nueva cuenta"
-					action="registro?faces-redirect=true" inmediate="true"
-					style="color: #34495e; font-size: 1em; font-weight: bold; text-decoration: none;"/>
+						action="recuperar?faces-redirect=true" inmediate="true"
+						style="color: #34495e; font-size: 0.8em; text-decoration: none;" />
+					<br /> <br />
 				</div>
 			</p:panel>
 		</h:form>

@@ -1,0 +1,108 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
+
+	<div class="card-container">
+
+		<div
+			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+			<h3>#{adminBean.nuevoEmpleado.id eq null ? 'Nuevo Empleado' :
+				'Editar Empleado'}</h3>
+
+			<p:commandButton icon="pi pi-times"
+				action="#{adminBean.cambiarVista('LISTADO')}"
+				update=":form:areaTrabajo" />
+		</div>
+
+		<h:form id="formEmpleado">
+
+			<p:panelGrid columns="2" styleClass="ui-fluid">
+
+				<h:outputLabel value="Username" />
+				<p:inputText value="#{adminBean.nuevoEmpleado.username}"
+					required="true" readonly="#{not usuarioBean.admin}" />
+
+				<h:outputLabel value="Password" />
+				<p:password value="#{adminBean.nuevoEmpleado.password}"
+					toggleMask="true" rendered="#{usuarioBean.admin}" />
+
+				<h:outputLabel value="Nombre" />
+				<p:inputText value="#{adminBean.nuevoEmpleado.nombre}"
+					required="true" readonly="#{not usuarioBean.admin}" />
+
+				<h:outputLabel value="Apellidos" />
+				<p:inputText value="#{adminBean.nuevoEmpleado.apellidos}"
+					required="true" readonly="#{not usuarioBean.admin}" />
+
+				<h:outputLabel value="DNI" />
+				<p:inputText value="#{adminBean.nuevoEmpleado.dni}" required="true"
+					readonly="#{not usuarioBean.admin}" />
+
+				<h:outputLabel value="Email" />
+				<p:inputText value="#{adminBean.nuevoEmpleado.email}"
+					readonly="#{not usuarioBean.admin}" />
+
+				<h:outputLabel value="Teléfono" />
+				<p:inputText value="#{adminBean.nuevoEmpleado.telefono}"
+					readonly="#{not usuarioBean.admin}" />
+
+				<p:outputLabel value="Salario:" />
+				<p:inputNumber value="#{adminBean.nuevoEmpleado.salario}"
+					rendered="#{usuarioBean.admin}" />
+
+				<p:outputLabel value="Compañía:" />
+				<p:selectOneMenu value="#{adminBean.companiaSeleccionada}"
+					converter="#{entityConverter}">
+					<f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
+					<f:selectItems value="#{adminBean.listaCompanias}" var="c"
+						itemLabel="#{c.nombre}" itemValue="#{c}" />
+					<p:ajax listener="#{adminBean.actualizarDepartamentosFormulario()}"
+						process="@this" update="comboDepto" />
+				</p:selectOneMenu>
+
+				<p:outputLabel value="Departamento:" />
+				<p:selectOneMenu id="comboDepto"
+					value="#{adminBean.nuevoEmpleado.departamento}"
+					converter="#{entityConverter}">
+					<f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
+					<f:selectItems value="#{adminBean.listaDepartamentosFiltrados}"
+						var="d" itemLabel="#{d.nombre}" itemValue="#{d}" />
+				</p:selectOneMenu>
+
+				<p:outputLabel value="Fecha Alta:" />
+				<p:calendar value="#{adminBean.nuevoEmpleado.fechaAlta}"
+					pattern="yyyy-MM-dd" disabled="false" />
+
+				<p:outputLabel value="Fecha Baja:" />
+				<p:calendar value="#{adminBean.nuevoEmpleado.fechaBaja}"
+					pattern="yyyy-MM-dd" disabled="false" />
+
+				<p:outputLabel value="Estado de la Cuenta:"
+					rendered="#{usuarioBean.admin}" />
+				<p:selectOneMenu value="#{adminBean.nuevoEmpleado.estado}"
+					rendered="#{usuarioBean.admin}">
+					<f:selectItems value="#{adminBean.estados}" var="est"
+						itemLabel="#{est}" itemValue="#{est}" />
+				</p:selectOneMenu>
+
+			</p:panelGrid>
+
+			<div style="margin-top: 20px; text-align: right;">
+
+				<p:commandButton value="Volver" icon="pi pi-arrow-left"
+					action="#{adminBean.cambiarVista('LISTADO')}"
+					update=":form:areaTrabajo" styleClass="ui-button-secondary" 
+					immediate="true" process="@this"/>
+
+				<p:commandButton value="Guardar" icon="pi pi-save"
+					action="#{adminBean.registrarNuevoEmpleado()}" process="@form"
+					update=":form:areaTrabajo :form:msgs"
+					rendered="#{usuarioBean.admin}" />
+
+			</div>
+
+		</h:form>
+
+	</div>
+
+</ui:composition>

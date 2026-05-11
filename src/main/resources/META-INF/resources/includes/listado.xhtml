@@ -1,0 +1,54 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
+
+	<div class="card-container">
+	
+
+		<div
+			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px">
+			<h3 style="margin: 0">Listado de Empleados</h3>
+			<p:commandButton value="Añadir nuevo" icon="pi pi-plus"
+				rendered="#{usuarioBean.admin}"
+				actionListener="#{adminBean.prepararNuevoUsuario()}"
+				update=":form:areaTrabajo" />
+		</div>
+
+		<p:dataTable id="usuariosDT" var="user"
+			value="#{adminBean.listaEmpleados}" paginator="true" rows="10">
+			<p:column headerText="Nombre">#{user.nombre}</p:column>
+			<p:column headerText="Apellidos">#{user.apellidos}</p:column>
+			<p:column headerText="Dni">#{user.dni}</p:column>
+			<p:column headerText="Compania">#{user.compania.nombre}</p:column>
+			<p:column headerText="Departamento">#{user.departamento.nombre}</p:column>
+			<p:column headerText="Estado" style="text-align: center;">
+				<h:outputText value="#{user.estado}"
+					styleClass="customer-badge status-#{user.estado.toString().toLowerCase()}"
+					style="padding: 5px 10px; border-radius: 4px; background-color: #{user.estado eq 'ACTIVO' ? '#dcfce7' : '#fee2e2'}; color: #{user.estado eq 'ACTIVO' ? '#166534' : '#991b1b'}; font-weight: bold; font-size: 0.85em;" />
+			</p:column>
+			<p:column headerText="Acciones" style="width: 80px; text-align: center;">
+    <div style="display: flex; gap: 5px; justify-content: center;">
+        <p:menuButton icon="pi pi-ellipsis-h">
+            <p:menuitem value="Editar" icon="pi pi-pencil"
+                        rendered="#{usuarioBean.isAdmin()}"
+                        action="#{adminBean.prepararEditarUsuario(user)}"
+                        update=":form:areaTrabajo" />
+
+            <p:menuitem value="Visualizar" icon="pi pi-eye"
+                        rendered="#{usuarioBean.isAdmin()}"
+                        action="#{adminBean.prepararVisualizarUsuario(user)}"
+                        update=":form:areaTrabajo" />
+            
+            <p:separator />
+            
+            <p:menuitem value="Dar de Baja" icon="pi pi-trash"
+                        rendered="#{usuarioBean.isAdmin()}"
+                        action="#{adminBean.cambiarEstado(user, 'INACTIVO')}"
+                        update="usuariosDT"
+                        style="color: red;" />
+        </p:menuButton>
+    </div>
+</p:column>
+		</p:dataTable>
+	</div>
+</ui:composition>

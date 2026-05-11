@@ -1,0 +1,52 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+    xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
+
+    <h:panelGroup rendered="#{usuarioBean.admin}">
+    <div class="dashboard-grid">
+
+    <div class="metric-card blue">
+        <i class="pi pi-building"></i>
+
+        <div>
+            <h2>#{adminBean.totalCompanias}</h2>
+            <span>Compañías</span>
+        </div>
+    </div>
+
+    <div class="metric-card green">
+        <i class="pi pi-sitemap"></i>
+
+        <div>
+            <h2>#{adminBean.totalDepartamentos}</h2>
+            <span>Departamentos</span>
+        </div>
+    </div>
+
+    <div class="metric-card purple">
+        <i class="pi pi-users"></i>
+
+        <div>
+            <h2>#{adminBean.totalEmpleados}</h2>
+            <span>Empleados</span>
+        </div>
+    </div>
+
+</div>
+</h:panelGroup>
+<h:panelGroup rendered="#{not usuarioBean.admin}">
+        <p:panel header="Información del Empleado">
+            <h:panelGrid columns="2" cellpadding="10">
+                <h:outputText value="DNI:" style="font-weight:bold" />
+                <h:outputText value="#{usuarioBean.empleadoLogueado.dni}" />
+
+                <h:outputText value="Email Corporativo:" style="font-weight:bold" />
+                <h:outputText value="#{usuarioBean.empleadoLogueado.email}" />
+                
+                <h:outputText value="Fecha de Alta:" style="font-weight:bold" />
+                <h:outputText value="#{usuarioBean.empleadoLogueado.fechaAlta}" />
+            </h:panelGrid>
+        </p:panel>
+    </h:panelGroup>
+
+</ui:composition>

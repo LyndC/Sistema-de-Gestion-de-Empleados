@@ -1,0 +1,55 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" 
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui">
+
+	<div class="card-container">
+		<h3 style="color: #1e293b; margin-bottom: 20px;">Detalles del Empleado</h3>
+
+		<p:panelGrid columns="2" styleClass="ui-fluid">
+			<h:outputLabel value="Nombre:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.nombre}" />
+
+			<h:outputLabel value="Apellidos:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.apellidos}" />
+
+			<h:outputLabel value="DNI:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.dni}" />
+
+			<h:outputLabel value="Email:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.email}" />
+
+			<h:outputLabel value="Teléfono:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.telefono}" />
+
+			<h:outputLabel value="Compañía:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.compania.nombre}" />
+
+			<h:outputLabel value="Departamento:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.departamento.nombre}" />
+
+			<h:outputLabel value="Salario Mensual:" style="font-weight:bold" />
+			<h:outputText value="#{adminBean.empleadoSeleccionado.salario}">
+                <f:convertNumber type="currency" currencySymbol="€" locale="es_ES" />
+            </h:outputText>
+
+			<h:outputLabel value="Estado de la Cuenta:" style="font-weight:bold" />
+			<h:panelGroup>
+				<span class="customer-badge"
+					style="padding: 5px 10px; border-radius: 4px; font-weight: bold; 
+                     background-color: #{adminBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#dcfce7' : '#fee2e2'}; 
+                     color: #{adminBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#166534' : '#991b1b'};">
+					#{adminBean.empleadoSeleccionado.estado} 
+                </span>
+            </h:panelGroup> </p:panelGrid>
+
+		<div style="margin-top: 20px; text-align: right;">
+			<p:commandButton value="Volver" icon="pi pi-arrow-left"
+				action="#{adminBean.cambiarVista('LISTADO')}"
+				update=":form:areaTrabajo" 
+                process="@this" 
+                styleClass="ui-button-secondary" />
+		</div>
+	</div>
+</ui:composition>

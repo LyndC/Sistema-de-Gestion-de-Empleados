@@ -5,6 +5,9 @@ import java.util.Optional;
 
 import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
+import org.proyectouno.usersystem.entity.DepartamentoId;
+import org.proyectouno.usersystem.entity.Estado;
+import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.repository.CompaniaRepository;
 import org.proyectouno.usersystem.repository.DepartamentoRepository;
 import org.springframework.stereotype.Service;
@@ -20,16 +23,24 @@ public class DepartamentoService {
 	private final CompaniaRepository companiaRepository;
 
 	@Transactional // creamos departamento
-	public void registrarNuevoDepartamento(String nombre, String descripcion, Long idCompania) {
+	public void registrarNuevoDepartamento(String nombre, Long idCompania) {
 		Compania compania = companiaRepository.findById(idCompania)
-				.orElseThrow(() -> new RuntimeException("Compania no encontrada"));
+				.orElseThrow(() -> new BusinessException("Compania no encontrada"));
+		
+		Long ultimoId= departamentoRepository.findByIdCompania(idCompania)
+				.stream()
+				.mapToLong(d -> d.getId().getId())
+				.max()
+				.orElse(0L);
+		
+		DepartamentoId nuevaPk = new DepartamentoId(ultimoId + 1, idCompania);
 		Departamento departamento = new Departamento();
-
+		
+						
+		departamento.setId(nuevaPk);
 		departamento.setNombre(nombre);
-		departamento.setDescripcion(descripcion);
-
 		departamento.setCompania(compania);
-
+		departamento.setEstado(Estado.ACTIVO);
 		departamentoRepository.save(departamento);
 	}
 
@@ -38,44 +49,64 @@ public class DepartamentoService {
 		return departamentoRepository.findAll();
 	}
 
-	public Optional<Departamento> findById(Long id) {
-		return departamentoRepository.findById(id);
+	public Optional<Departamento> findById(Long idDepto, Long idCompania) {
+		DepartamentoId pk = new DepartamentoId(idDepto, idCompania);
+		return departamentoRepository.findById(pk);
 	}
 
-	public Optional<Departamento> findByNombre(String nombre) {
+	public List<Departamento> findByNombre(String nombre) {
 		return departamentoRepository.findByNombre(nombre);
 	}
 
-	@Transactional // update
-	public void actualizarDepartamento(Long id, String nuevoNombre, String nuevaDescripcion) {
-		Departamento departamento = departamentoRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Departamento no encontrado"));
-		departamento.setNombre(nuevoNombre);
-		departamento.setDescripcion(nuevaDescripcion);
+	public List<Departamento> buscarPorCompania(Compania cia) {
+		if(cia == null || cia.getId() == null) {
+			return List.of();
+		}
+		return departamentoRepository.findByIdCompania(cia.getId());
+	}
 
+	public List<Departamento> buscarD(String nombre, Estado estado) {
+		if (nombre != null && !nombre.isEmpty()) {
+			return departamentoRepository.findByNombre(nombre);
+		}
+		 if (estado != null) {
+		        return departamentoRepository.findByEstado(estado);
+		    }
+
+		return departamentoRepository.findAll();
+	}
+
+	@Transactional // update
+	public void actualizarDepartamento(Long idDepto, Long idCompania, String nuevoNombre) {
+		DepartamentoId pk = new DepartamentoId(idDepto, idCompania);
+		Departamento departamento = departamentoRepository.findById(pk)
+				.orElseThrow(() -> new BusinessException("Departamento no encontrado"));
+		departamento.setNombre(nuevoNombre);
+		
 		departamentoRepository.save(departamento);
 	}
-	
+
 	@Transactional
 	public void guardar(Departamento departamento) {
 		// TODO Auto-generated method stub
 		if (departamento == null) {
-            throw new IllegalArgumentException("El departamento no puede ser nulo");
-        }
-        departamentoRepository.save(departamento);
-    
-		
-	}
-
-	@Transactional
-	public void eliminarDepartamento(Long id) { //baja lógica	
-		Departamento departamento = departamentoRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Departamento no encontrado"));
-
-		departamento.setActivo(false);
+			throw new BusinessException("Este campo no puede estar vacío");
+		}
 		departamentoRepository.save(departamento);
 
 	}
+
+	@Transactional // baja lógica
+	public void eliminarDepartamento(Long idDepto, Long idCompania) {
+		DepartamentoId pk = new DepartamentoId(idDepto, idCompania);
+		Departamento departamento = departamentoRepository.findById(pk)
+				.orElseThrow(() -> new BusinessException("Departamento no encontrado"));
+
+		departamento.setEstado(Estado.INACTIVO);
+		departamentoRepository.save(departamento);
+
+	}
+
 	
 
 }

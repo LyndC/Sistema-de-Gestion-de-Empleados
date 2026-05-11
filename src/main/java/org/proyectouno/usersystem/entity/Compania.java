@@ -1,13 +1,22 @@
 package org.proyectouno.usersystem.entity;
 
-import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Entity
 @Table(name = "compania")
@@ -16,18 +25,23 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Compania {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String nombre;
+	@Column(nullable = false, unique = true)
+	private String nombre;
 
-    private String cif; 
-    
-    @Column(nullable = false)
-    private boolean activo = true;
+	@Column(nullable = false, unique = true)
+	private String cif;
+	
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private Estado estado = Estado.ACTIVO;
 
-    @OneToMany(mappedBy = "compania")
-    private List<Departamento> departamentos;
+	@OneToMany(mappedBy = "compania")
+	private List<Departamento> departamentos;
+	
+	@Column(name = "fecha_registro")
+	private LocalDate fechaRegistro = LocalDate.now();
 }

@@ -1,10 +1,9 @@
 package org.proyectouno.usersystem.controller;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.proyectouno.usersystem.entity.Empleado;
-import org.proyectouno.usersystem.entity.Usuario;
+import org.proyectouno.usersystem.service.EmpleadoService;
 import org.proyectouno.usersystem.service.UsuarioService;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,37 +17,35 @@ import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/empleados")
 @RequiredArgsConstructor
-public class UsuarioRestController {
+public class EmpleadoRestController {
 
 	private final UsuarioService usuarioService;
+	private final EmpleadoService empleadoService;
 
-	@GetMapping
-	public List<Usuario> getListaUsuarios() {
-		System.out.println("Lista de Usuarios");
-		return usuarioService.listarTodos();
+	@GetMapping //obtener
+	public List<Empleado> getListaEmpleados() {
+		System.out.println("Lista de Empleados");
+		return empleadoService.listarTodos();
 	}
 
-	@GetMapping("/username/{username}")
-	public Optional<Usuario> getPorUsername(@PathVariable String username) {
-		return usuarioService.findByUsername(username);
-	}
-
-	@PostMapping
-	public Empleado crear(@RequestBody Empleado empleado ) {
-		return usuarioService.registrarNuevoEmpleado(empleado);
+	
+	@PostMapping //crear
+	public void  crearEmpleado(@RequestBody Empleado nuevoEmpleado ) {
+		empleadoService.registrarNuevoEmpleado(nuevoEmpleado);
 	}
 	
 	
-	@PutMapping("/{id}")
+	@PutMapping("/{id}") //actualizar
 	public void actualizar(@PathVariable Long id, @RequestBody Empleado empleado) {
-		 usuarioService.actualizarDatos(id, empleado.getPassword());
+		empleado.setId(id);
+		 empleadoService.actualizarEmpleado(empleado);
 	}
 	
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{id}") //eliminar
 	public void eliminar(@PathVariable Long id) {
-		usuarioService.eliminar(id);
+		empleadoService.darDeBaja(id);
 	}
 	
 }

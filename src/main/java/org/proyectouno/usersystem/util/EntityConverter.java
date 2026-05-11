@@ -1,13 +1,14 @@
 package org.proyectouno.usersystem.util;
 
+import java.util.Map;
+
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
-import jakarta.faces.convert.FacesConverter;
 import jakarta.inject.Named;
-import java.util.Map;
 
 @Named("entityConverter") 
+@jakarta.faces.convert.FacesConverter(value = "entityConverter", managed = true)
 public class EntityConverter implements Converter<Object> {
 
     @Override
@@ -15,7 +16,7 @@ public class EntityConverter implements Converter<Object> {
         if (value == null) return "";
         
        
-        String id = String.valueOf(value.hashCode());
+        String id = String.valueOf(System.identityHashCode(value));
         getAttributes(component).put(id, value);
         return id;
     }

@@ -1,0 +1,32 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
+
+	<h3 style="color: #1e293b; margin-bottom: 25px;">Menú</h3>
+
+
+	<p:tieredMenu style="width:100%; border:none;">
+
+    <p:menuitem value="Inicio"
+        icon="pi pi-home"
+        action="#{adminBean.cambiarVista('INICIO')}"
+        update=":form:areaTrabajo" />
+
+    <p:menuitem value="Empleados"
+        icon="pi pi-users"
+        action="#{adminBean.cambiarVista('LISTADO')}"
+        update=":form:areaTrabajo" />
+
+    
+    <p:submenu label="Compañias" icon="pi pi-building">
+
+        <p:menuitem value="Listado Compañias"
+            icon="pi pi-building"
+            action="#{adminBean.cambiarVista('LISTA_COMPANIAS')}"
+            update=":form:areaTrabajo" />
+
+       
+    </p:submenu>
+
+</p:tieredMenu>
+</ui:composition>

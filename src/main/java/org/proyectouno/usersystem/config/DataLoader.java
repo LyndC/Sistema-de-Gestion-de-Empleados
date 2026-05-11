@@ -3,6 +3,7 @@ package org.proyectouno.usersystem.config;
 import java.time.LocalDate;
 
 import org.proyectouno.usersystem.entity.Empleado;
+import org.proyectouno.usersystem.entity.Estado;
 import org.proyectouno.usersystem.entity.Rol;
 import org.proyectouno.usersystem.entity.Usuario;
 import org.proyectouno.usersystem.repository.UsuarioRepository;
@@ -25,23 +26,13 @@ public class DataLoader implements CommandLineRunner {
 	public void run(String... args) throws Exception {
 		
 		if (usuarioRepository.findByUsername("Admin").isEmpty()) {
-			Empleado admin = new Empleado();
-			admin.setDni("12345678A");
-			admin.setNombre("Administrador");
-			admin.setApellidos("Sistema");
-			admin.setEmail("admin.sistema@pruebas.com");
-			admin.setTelefono("612345678");
-			admin.setSalario(0.0);
-			admin.setFechaAlta(LocalDate.now());
-			
-		
+			Usuario admin = new Usuario();
 			admin.setUsername("Admin");
-			admin.setActivo(true);
-			admin.setRol(Rol.ADMIN);
-
-			// Ciframos la contraseña antes de guardar
 			admin.setPassword(passwordEncoder.encode("admin123"));
-			
+			admin.setEmail("admin.sistema@pruebas.com");
+			admin.setEstado(Estado.ACTIVO);
+			admin.setRol(Rol.ADMIN);
+			admin.setIntentosLogin(0);
 
 			usuarioRepository.save(admin);
 			System.out.println("Usuario creado con username:Admin y password:admin123");

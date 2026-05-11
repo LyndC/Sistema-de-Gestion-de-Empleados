@@ -1,0 +1,134 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
+
+
+	<div
+		style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+
+		<h2 style="margin: 0; color: #0f172a;">Lista de Compañías</h2>
+		<div
+			style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+
+			<p:inputText value="#{adminBean.filtroNombre}" placeholder="Nombre"
+				style="width:200px;" />
+
+			<p:inputText value="#{adminBean.filtroCif}" placeholder="CIF"
+				style="width:160px;" />
+
+			<p:selectOneMenu value="#{adminBean.filtroEstado}"
+				style="width:160px;">
+				<f:selectItem itemLabel="Estado" itemValue="#{null}"
+					noSelectionOption="true" />
+				<f:selectItems value="#{adminBean.estados}" var="est"
+					itemLabel="#{est}" itemValue="#{est}" />
+			</p:selectOneMenu>
+
+			<p:commandButton value="Buscar" icon="pi pi-search"
+				action="#{adminBean.buscar(adminBean.filtroNombre, adminBean.filtroCif, adminBean.filtroEstado)}"
+				process="@form" update=":form:areaTrabajo"
+				styleClass="ui-button-primary" />
+
+			<p:commandButton value="Limpiar" icon="pi pi-times"
+				action="#{adminBean.limpiarFiltros()}" update=":form:areaTrabajo"
+				styleClass="ui-button-secondary" />
+
+		</div>
+
+		<p:commandButton value="Nueva" icon="pi pi-plus"
+			action="#{adminBean.prepararNuevaCompania()}"
+			update=":form:areaTrabajo" process="@this"
+			styleClass="ui-button-outlined" style="border-radius:10px;" />
+
+	</div>
+
+	<h:panelGroup rendered="#{not empty adminBean.listaCompanias}">
+		<div
+			style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;">
+
+			<ui:repeat value="#{adminBean.listaCompanias}" var="comp">
+
+				<p:card
+					style="border:1px solid #e2e8f0; border-radius:14px; box-shadow:none;">
+
+					<!-- HEADER -->
+					<f:facet name="title">
+						<div
+							style="display: flex; justify-content: space-between; align-items: center;">
+
+							<div>
+								<div style="font-weight: 600; font-size: 16px; color: #0f172a;">
+									#{comp.nombre}</div>
+
+								<div style="font-size: 12px; color: #94a3b8;">CIF:
+									#{comp.cif}</div>
+							</div>
+
+							<p:menuButton icon="pi pi-ellipsis-v"
+								styleClass="ui-button-flat ui-button-plain">
+
+								<p:menuitem value="Editar" icon="pi pi-pencil"
+									action="#{adminBean.prepararEditarCompania(comp)}"
+									update=":form:areaTrabajo" />
+
+								<p:menuitem value="Añadir departamento" icon="pi pi-plus"
+									action="#{adminBean.prepararNuevoDepartamento(comp)}"
+									update=":form:areaTrabajo" />
+
+								<p:separator />
+
+								<p:menuitem value="Eliminar" icon="pi pi-trash"
+									action="#{adminBean.eliminarCompania(comp)}"
+									update=":form:msgs :form:areaTrabajo" style="color:#ef4444;" />
+							</p:menuButton>
+
+						</div>
+					</f:facet>
+
+
+					<div style="margin-top: 12px;">
+
+						<div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">
+							Departamentos (#{comp.departamentos.size()})</div>
+
+						<h:panelGroup rendered="#{not empty comp.departamentos}">
+
+							<div style="display: flex; flex-wrap: wrap; gap: 6px;">
+
+								<ui:repeat value="#{comp.departamentos}" var="depto">
+
+									<p:commandLink value="#{depto.nombre}"
+										action="#{adminBean.prepararEditarDepto(depto)}"
+										update=":form:areaTrabajo"
+										style="background:#f1f5f9;
+                                              padding:4px 10px;
+                                              border-radius:8px;
+                                              font-size:12px;
+                                              color:#0f172a;
+                                              text-decoration:none;" />
+
+								</ui:repeat>
+
+							</div>
+
+						</h:panelGroup>
+
+						<h:outputText value="Sin departamentos"
+							rendered="#{empty comp.departamentos}"
+							style="color:#94a3b8; font-style:italic; font-size:12px;" />
+
+					</div>
+
+				</p:card>
+
+			</ui:repeat>
+
+		</div>
+	</h:panelGroup>
+
+	<h:panelGroup rendered="#{empty adminBean.listaCompanias}">
+		<div style="text-align: center; padding: 40px; color: #94a3b8;">
+			No se encontraron resultados</div>
+	</h:panelGroup>
+
+</ui:composition>

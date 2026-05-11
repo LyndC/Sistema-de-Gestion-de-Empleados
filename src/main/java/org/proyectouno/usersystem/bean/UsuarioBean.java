@@ -38,31 +38,14 @@ public class UsuarioBean implements Serializable {
 
 	private Usuario usuarioLogin;
 	private Empleado nuevoEmpleado;
-	private Empleado empleadoLogueado;
+	private Usuario usuarioLogueado;
 
 	@PostConstruct
 	public void init() {
 		usuarioLogin = new Usuario();
 		nuevoEmpleado = new Empleado();
-	    nuevoEmpleado.setSalario(0.0); 
-	    nuevoEmpleado.setFechaAlta(LocalDate.now());
-	}
-
-	public String autoRegistro() {
-		try {
-			nuevoEmpleado.setRol(Rol.USER);
-			nuevoEmpleado.setActivo(true);
-			nuevoEmpleado.setFechaAlta(LocalDate.now());
-			usuarioService.registrarNuevoEmpleado(nuevoEmpleado);
-
-			nuevoEmpleado = new Empleado();
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Éxito", "Registro realizado correctamente"));
-			return "login?faces-redirect=true";
-		} catch (Exception e) {
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Error al registrar"));
-			return null;
-		}
+		nuevoEmpleado.setSalario(0.0);
+		nuevoEmpleado.setFechaAlta(LocalDate.now());
 	}
 
 	public String login() { // para el login usaremos usuario(sólo necesitamos username y password)
@@ -80,10 +63,10 @@ public class UsuarioBean implements Serializable {
 							.getCurrentInstance().getExternalContext().getSession(true);
 					session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
-					if (u instanceof Empleado emp) {
-						this.empleadoLogueado = emp;
-						System.out.println("Login exitoso de: " + emp.getNombre());
-					}
+					
+						this.usuarioLogueado = u;
+						
+					
 
 					return (u.getRol() == Rol.ADMIN) ? "adminPanel?faces-redirect=true" : "index?faces-redirect=true";
 
@@ -104,6 +87,23 @@ public class UsuarioBean implements Serializable {
 		} catch (Exception e) {
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_FATAL, "Error Técnico", "Fallo de la conexión"));
+		}
+		return null;
+	}
+
+	// si es admin podrá gestionar todo
+	public boolean isAdmin() {
+		return usuarioLogueado != null && usuarioLogueado.getRol() == Rol.ADMIN;
+	}
+
+	// si es user, sólo verá su info
+	public boolean isSoloLectura() {
+		return usuarioLogueado != null && Rol.USER.equals(usuarioLogueado.getRol());
+	}
+	//casteamos para poder ver los datos completos de emp
+	public Empleado getEmpleadoLogueado() {
+		if(usuarioLogueado instanceof Empleado) {
+			return(Empleado) usuarioLogueado;
 		}
 		return null;
 	}

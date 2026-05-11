@@ -1,0 +1,42 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
+
+	<div class="card-container">
+		<div
+			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+			<h3>#{adminBean.editarDepartamento ? 'Editar Departamento' : 'Nuevo
+				Departamento'}</h3>
+
+			<p:commandButton icon="pi pi-times"
+				action="#{adminBean.cambiarVista('LISTADO')}"
+				update=":form:areaTrabajo" immediate="true" process="@this" />
+		</div>
+
+		<p:panelGrid columns="2" styleClass="ui-fluid">
+			<h:outputLabel value="Nombre" />
+			<p:inputText value="#{adminBean.deptoSeleccionado.nombre}"
+				required="true" readonly="#{not usuarioBean.admin}" />
+
+
+			<h:outputLabel value="Compañía:" />
+			<h:outputText value="#{adminBean.deptoSeleccionado.compania.nombre}" />
+
+			<h:outputLabel value="Estado:" />
+			<p:selectOneMenu value="#{adminBean.deptoSeleccionado.estado}"
+				required="true">
+				<f:selectItems value="#{adminBean.estados}" var="est"
+					itemLabel="#{est.name()}" itemValue="#{est}" />
+			</p:selectOneMenu>
+		</p:panelGrid>
+
+		<div style="margin-top: 20px; text-align: right;">
+			
+
+			<p:commandButton value="Guardar" icon="pi pi-save"
+				action="#{adminBean.registrarNuevoDepartamento()}" process="@form"
+				update=":form:areaTrabajo :form:msgs"
+				rendered="#{usuarioBean.admin}" />
+		</div>
+	</div>
+</ui:composition>
