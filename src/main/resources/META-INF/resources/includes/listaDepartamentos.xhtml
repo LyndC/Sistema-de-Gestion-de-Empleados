@@ -1,0 +1,55 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
+
+	<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+		<h:panelGroup>
+			<h2 style="margin: 0; color: #0f172a;">
+                Departamentos de: <span style="color: #3b82f6;">#{departamentoBean.companiaSeleccionada.nombre}</span>
+            </h2>
+			<p:commandLink action="#{adminBean.cambiarVista('LISTA_COMPANIAS')}" 
+                           update=":form:areaTrabajo" 
+                           style="font-size: 13px; color: #64748b; text-decoration: none;">
+                <i class="pi pi-arrow-left" style="font-size: 10px;"></i> Volver a Compañías
+            </p:commandLink>
+		</h:panelGroup>
+
+		<p:commandButton value="Nuevo Departamento" icon="pi pi-plus"
+			action="#{adminBean.cambiarVista('FORM_DEPTO')}"
+			actionListener="#{departamentoBean.prepararNuevoDepartamento(departamentoBean.companiaSeleccionada)}"
+			update=":form:areaTrabajo" 
+            styleClass="ui-button-primary" />
+	</div>
+
+	<p:dataTable id="tablaDeptos" value="#{departamentoBean.departamentosFiltrados}" 
+                 var="depto" widgetVar="dtDeptos"
+                 emptyMessage="Esta compañía no tiene departamentos registrados"
+                 stripedRows="true" reflow="true" styleClass="mt-3">
+
+		<p:column headerText="Nombre del Departamento" sortBy="#{depto.nombre}">
+			<h:outputText value="#{depto.nombre}" style="font-weight: 600;" />
+		</p:column>
+
+		<p:column headerText="Estado" style="width: 150px; text-align: center;">
+			<p:tag severity="#{depto.estado == 'ACTIVO' ? 'success' : 'danger'}" 
+                   value="#{depto.estado}" rounded="true" />
+		</p:column>
+
+		<p:column headerText="Acciones" style="width: 120px; text-align: center;">
+			<p:commandButton icon="pi pi-pencil" 
+				action="#{adminBean.cambiarVista('FORM_DEPTO')}"
+				actionListener="#{departamentoBean.prepararEditarDepartamento(depto)}"
+				update=":form:areaTrabajo" 
+                styleClass="edit-button rounded-button ui-button-flat" />
+			
+			<p:commandButton icon="pi pi-trash" 
+                action="#{departamentoBean.eliminarDepartamento(depto)}"
+				update=":form:areaTrabajo :form:msgs" 
+                styleClass="ui-button-danger ui-button-flat rounded-button">
+				<p:confirm header="Confirmación" message="¿Eliminar el departamento #{depto.nombre}?" 
+                           icon="pi pi-exclamation-triangle" />
+			</p:commandButton>
+		</p:column>
+	</p:dataTable>
+
+</ui:composition>

@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 
 import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
-import org.proyectouno.usersystem.entity.Estado;
-import org.proyectouno.usersystem.entity.Rol;
 import org.proyectouno.usersystem.entity.Usuario;
+import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.Rol;
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.repository.EmpleadoRepository;
 import org.proyectouno.usersystem.repository.UsuarioRepository;

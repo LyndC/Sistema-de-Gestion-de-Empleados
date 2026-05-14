@@ -2,7 +2,7 @@ package org.proyectouno.usersystem.controller;
 
 import java.util.List;
 
-import org.proyectouno.usersystem.entity.Empleado;
+import org.proyectouno.usersystem.dto.EmpleadoDTO;
 import org.proyectouno.usersystem.service.EmpleadoService;
 import org.proyectouno.usersystem.service.UsuarioService;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,31 +21,25 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class EmpleadoRestController {
 
-	private final UsuarioService usuarioService;
-	private final EmpleadoService empleadoService;
+    private final EmpleadoService empleadoService;
 
-	@GetMapping //obtener
-	public List<Empleado> getListaEmpleados() {
-		System.out.println("Lista de Empleados");
-		return empleadoService.listarTodos();
-	}
+    @GetMapping
+    public List<EmpleadoDTO> getListaEmpleados() {
+        return empleadoService.listarTodos();
+    }
 
-	
-	@PostMapping //crear
-	public void  crearEmpleado(@RequestBody Empleado nuevoEmpleado ) {
-		empleadoService.registrarNuevoEmpleado(nuevoEmpleado);
-	}
-	
-	
-	@PutMapping("/{id}") //actualizar
-	public void actualizar(@PathVariable Long id, @RequestBody Empleado empleado) {
-		empleado.setId(id);
-		 empleadoService.actualizarEmpleado(empleado);
-	}
-	
-	@DeleteMapping("/{id}") //eliminar
-	public void eliminar(@PathVariable Long id) {
-		empleadoService.darDeBaja(id);
-	}
-	
+    @PostMapping
+    public void crearEmpleado(@RequestBody EmpleadoDTO nuevoEmpleado) {
+        empleadoService.guardarDTO(nuevoEmpleado);
+    }
+
+    @PutMapping("/{id}")
+    public void actualizar(@PathVariable Long id, @RequestBody EmpleadoDTO empleado) {
+        empleadoService.actualizar(id, empleado);
+    }
+
+    @DeleteMapping("/{id}")
+    public void eliminar(@PathVariable Long id) {
+        empleadoService.eliminar(id);
+    }
 }

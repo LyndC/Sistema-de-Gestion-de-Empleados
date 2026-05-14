@@ -10,43 +10,43 @@
 		<div
 			style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
 
-			<p:inputText value="#{adminBean.filtroNombre}" placeholder="Nombre"
-				style="width:200px;" />
+			<p:inputText value="#{companiaBean.filtroNombre}"
+				placeholder="Nombre" style="width:200px;" />
 
-			<p:inputText value="#{adminBean.filtroCif}" placeholder="CIF"
+			<p:inputText value="#{companiaBean.filtroCif}" placeholder="CIF"
 				style="width:160px;" />
 
-			<p:selectOneMenu value="#{adminBean.filtroEstado}"
+			<p:selectOneMenu value="#{companiaBean.filtroEstado}"
 				style="width:160px;">
 				<f:selectItem itemLabel="Estado" itemValue="#{null}"
 					noSelectionOption="true" />
-				<f:selectItems value="#{adminBean.estados}" var="est"
+				<f:selectItems value="#{companiaBean.estados}" var="est"
 					itemLabel="#{est}" itemValue="#{est}" />
 			</p:selectOneMenu>
 
 			<p:commandButton value="Buscar" icon="pi pi-search"
-				action="#{adminBean.buscar(adminBean.filtroNombre, adminBean.filtroCif, adminBean.filtroEstado)}"
-				process="@form" update=":form:areaTrabajo"
-				styleClass="ui-button-primary" />
+				action="#{companiaBean.buscar}" process="@form"
+				update=":form:areaTrabajo" styleClass="ui-button-primary" />
 
 			<p:commandButton value="Limpiar" icon="pi pi-times"
-				action="#{adminBean.limpiarFiltros()}" update=":form:areaTrabajo"
+				action="#{companiaBean.limpiarFiltros()}" update=":form:areaTrabajo"
 				styleClass="ui-button-secondary" />
 
 		</div>
 
 		<p:commandButton value="Nueva" icon="pi pi-plus"
-			action="#{adminBean.prepararNuevaCompania()}"
+			action="#{adminBean.cambiarVista('FORM_COMPANIA')}"
+			actionListener="#{companiaBean.prepararNuevaCompania()}"
 			update=":form:areaTrabajo" process="@this"
-			styleClass="ui-button-outlined" style="border-radius:10px;" />
+			styleClass="ui-button-outlined" />
 
 	</div>
 
-	<h:panelGroup rendered="#{not empty adminBean.listaCompanias}">
+	<h:panelGroup rendered="#{not empty companiaBean.listaCompanias}">
 		<div
 			style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;">
 
-			<ui:repeat value="#{adminBean.listaCompanias}" var="comp">
+			<ui:repeat value="#{companiaBean.listaCompanias}" var="comp">
 
 				<p:card
 					style="border:1px solid #e2e8f0; border-radius:14px; box-shadow:none;">
@@ -68,17 +68,24 @@
 								styleClass="ui-button-flat ui-button-plain">
 
 								<p:menuitem value="Editar" icon="pi pi-pencil"
-									action="#{adminBean.prepararEditarCompania(comp)}"
+									action="#{adminBean.cambiarVista('FORM_COMPANIA')}"
+									actionListener="#{companiaBean.prepararEditarCompania(comp)}"
 									update=":form:areaTrabajo" />
 
 								<p:menuitem value="Añadir departamento" icon="pi pi-plus"
-									action="#{adminBean.prepararNuevoDepartamento(comp)}"
+									action="#{adminBean.cambiarVista('FORM_DEPTO')}"
+									actionListener="#{departamentoBean.prepararNuevoDepartamento(comp)}"
+									update=":form:areaTrabajo" />
+
+								<p:menuitem value="Ver departamentos" icon="pi pi-list"
+									action="#{adminBean.cambiarVista('LISTA_DEPTOS')}"
+									actionListener="#{departamentoBean.listarPorCompania(comp)}"
 									update=":form:areaTrabajo" />
 
 								<p:separator />
 
 								<p:menuitem value="Eliminar" icon="pi pi-trash"
-									action="#{adminBean.eliminarCompania(comp)}"
+									action="#{companiaBean.eliminarCompania(comp)}"
 									update=":form:msgs :form:areaTrabajo" style="color:#ef4444;" />
 							</p:menuButton>
 
@@ -96,17 +103,12 @@
 							<div style="display: flex; flex-wrap: wrap; gap: 6px;">
 
 								<ui:repeat value="#{comp.departamentos}" var="depto">
-
 									<p:commandLink value="#{depto.nombre}"
-										action="#{adminBean.prepararEditarDepto(depto)}"
+										action="#{departamentoBean.prepararEditarDepartamento(depto)}"
 										update=":form:areaTrabajo"
-										style="background:#f1f5f9;
-                                              padding:4px 10px;
-                                              border-radius:8px;
-                                              font-size:12px;
-                                              color:#0f172a;
-                                              text-decoration:none;" />
-
+										style="padding:4px 10px; border-radius:8px; font-size:12px; text-decoration:none;
+              							 background:#{depto.estado == 'ACTIVO' ? '#f1f5f9' : '#fee2e2'};
+               							color:#{depto.estado == 'ACTIVO' ? '#0f172a' : '#ef4444'};" />
 								</ui:repeat>
 
 							</div>
@@ -126,7 +128,7 @@
 		</div>
 	</h:panelGroup>
 
-	<h:panelGroup rendered="#{empty adminBean.listaCompanias}">
+	<h:panelGroup rendered="#{empty companiaBean.listaCompanias}">
 		<div style="text-align: center; padding: 40px; color: #94a3b8;">
 			No se encontraron resultados</div>
 	</h:panelGroup>

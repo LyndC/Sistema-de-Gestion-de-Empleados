@@ -3,8 +3,8 @@ package org.proyectouno.usersystem.repository;
 import java.util.List;
 import java.util.Optional;
 
-import org.proyectouno.usersystem.entity.Estado;
 import org.proyectouno.usersystem.entity.Usuario;
+import org.proyectouno.usersystem.enums.Estado;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

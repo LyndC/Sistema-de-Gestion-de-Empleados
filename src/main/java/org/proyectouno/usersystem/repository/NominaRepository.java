@@ -9,13 +9,13 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface NominaRepository extends JpaRepository<Nomina, Long> {
-	
+
 	List<Nomina> findByMes(String mes);
-	
+
 	List<Nomina> findByEmpleadoId(Long empleadoId);
-	
+
 	List<Nomina> findByEmpleadoOrderByFechaSubidaDesc(Empleado empleado);
-	
-	
+
+	List<Nomina> findByEmpleadoIdAndMesAndAnio(Long idEmpleado, Integer mes, Integer anio);
 
 }

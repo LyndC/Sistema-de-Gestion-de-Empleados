@@ -3,6 +3,8 @@ package org.proyectouno.usersystem.entity;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.proyectouno.usersystem.enums.Estado;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

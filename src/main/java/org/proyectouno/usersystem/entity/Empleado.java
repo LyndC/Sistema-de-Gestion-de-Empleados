@@ -34,8 +34,7 @@ public class Empleado extends Usuario {
 
 	// Relación con Departamento ()
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumns({ @JoinColumn(name = "departamento_id", referencedColumnName = "id"),
-			@JoinColumn(name = "compania_id", referencedColumnName = "compania_id") })
+	@JoinColumn(name = "departamento_id")
 	private Departamento departamento;
 
 	@Column(name = "fecha_alta")

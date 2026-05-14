@@ -1,15 +1,16 @@
 package org.proyectouno.usersystem.service;
 
 import java.util.List;
-import java.util.Optional;
 
+import org.proyectouno.usersystem.dto.DepartamentoDTO;
 import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
-import org.proyectouno.usersystem.entity.DepartamentoId;
-import org.proyectouno.usersystem.entity.Estado;
+import org.proyectouno.usersystem.enums.Estado;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.mapper.DepartamentoMapper;
 import org.proyectouno.usersystem.repository.CompaniaRepository;
 import org.proyectouno.usersystem.repository.DepartamentoRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,96 +18,74 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class DepartamentoService {
+public class DepartamentoService extends BaseService<Departamento, DepartamentoDTO, Long> {
 
 	private final DepartamentoRepository departamentoRepository;
 	private final CompaniaRepository companiaRepository;
+	private final DepartamentoMapper departamentoMapper;
 
-	@Transactional // creamos departamento
-	public void registrarNuevoDepartamento(String nombre, Long idCompania) {
-		Compania compania = companiaRepository.findById(idCompania)
-				.orElseThrow(() -> new BusinessException("Compania no encontrada"));
-		
-		Long ultimoId= departamentoRepository.findByIdCompania(idCompania)
-				.stream()
-				.mapToLong(d -> d.getId().getId())
-				.max()
-				.orElse(0L);
-		
-		DepartamentoId nuevaPk = new DepartamentoId(ultimoId + 1, idCompania);
-		Departamento departamento = new Departamento();
-		
-						
-		departamento.setId(nuevaPk);
-		departamento.setNombre(nombre);
-		departamento.setCompania(compania);
-		departamento.setEstado(Estado.ACTIVO);
-		departamentoRepository.save(departamento);
+	@Override
+	protected JpaRepository<Departamento, Long> getRepository() {
+		return departamentoRepository;
 	}
 
-	// métodos read
-	public List<Departamento> listarTodos() {
-		return departamentoRepository.findAll();
+	@Override
+	protected DepartamentoDTO toDTO(Departamento entity) {
+		return departamentoMapper.toDTO(entity);
 	}
 
-	public Optional<Departamento> findById(Long idDepto, Long idCompania) {
-		DepartamentoId pk = new DepartamentoId(idDepto, idCompania);
-		return departamentoRepository.findById(pk);
+	@Override
+	protected Departamento toEntity(DepartamentoDTO dto) {
+		return departamentoMapper.toEntity(dto);
 	}
 
-	public List<Departamento> findByNombre(String nombre) {
-		return departamentoRepository.findByNombre(nombre);
+	@Override
+	protected String getNombreEntidad() {
+		return "Departamento";
 	}
 
-	public List<Departamento> buscarPorCompania(Compania cia) {
-		if(cia == null || cia.getId() == null) {
-			return List.of();
-		}
-		return departamentoRepository.findByIdCompania(cia.getId());
-	}
-
-	public List<Departamento> buscarD(String nombre, Estado estado) {
-		if (nombre != null && !nombre.isEmpty()) {
-			return departamentoRepository.findByNombre(nombre);
-		}
-		 if (estado != null) {
-		        return departamentoRepository.findByEstado(estado);
-		    }
-
-		return departamentoRepository.findAll();
-	}
-
-	@Transactional // update
-	public void actualizarDepartamento(Long idDepto, Long idCompania, String nuevoNombre) {
-		DepartamentoId pk = new DepartamentoId(idDepto, idCompania);
-		Departamento departamento = departamentoRepository.findById(pk)
-				.orElseThrow(() -> new BusinessException("Departamento no encontrado"));
-		departamento.setNombre(nuevoNombre);
-		
-		departamentoRepository.save(departamento);
-	}
-
+	@Override
 	@Transactional
-	public void guardar(Departamento departamento) {
-		// TODO Auto-generated method stub
-		if (departamento == null) {
-			throw new BusinessException("Este campo no puede estar vacío");
+	protected void antesDeGuardar(Departamento entidad, DepartamentoDTO dto) {
+		if (dto.getCompaniaId() != null) {
+			Compania compania = companiaRepository.findById(dto.getCompaniaId())
+					.orElseThrow(() -> new BusinessException("Compañía no encontrada."));
+			entidad.setCompania(compania);
 		}
-		departamentoRepository.save(departamento);
+
+		if (entidad.getEstado() == null) {
+			entidad.setEstado(Estado.ACTIVO);
+		}
 
 	}
 
-	@Transactional // baja lógica
-	public void eliminarDepartamento(Long idDepto, Long idCompania) {
-		DepartamentoId pk = new DepartamentoId(idDepto, idCompania);
-		Departamento departamento = departamentoRepository.findById(pk)
-				.orElseThrow(() -> new BusinessException("Departamento no encontrado"));
+	@Override
+	@Transactional
+	public void datosActualizados(Departamento entidad, DepartamentoDTO dto) {
 
-		departamento.setEstado(Estado.INACTIVO);
-		departamentoRepository.save(departamento);
+		entidad.setNombre(dto.getNombre());
+		entidad.setEstado(dto.getEstado());
 
 	}
 
-	
+	@Override
+	@Transactional
+	public void bajaLogica(Departamento departamento) {
 
+		departamento.setEstado(Estado.BAJA_DEFINITIVA);
+		departamento.getEmpleados().forEach(e -> e.setEstado(Estado.BAJA_DEFINITIVA));
+
+	}
+
+	public List<DepartamentoDTO> listarPorCompania(Long idCompania) {
+		return departamentoRepository.findByIdCompania(idCompania).stream().map(departamentoMapper::toDTO).toList();
+	}
+
+	public List<DepartamentoDTO> buscar(String nombre, Estado estado) {
+		return departamentoRepository.buscar(nombre, estado).stream().map(departamentoMapper::toDTO).toList();
+	}
+
+	public List<DepartamentoDTO> buscarPorCompaniaId(Long companiaId) {
+		return departamentoRepository.findByIdCompania(companiaId).stream().map(departamentoMapper::toDTO).toList();
+	}
 }

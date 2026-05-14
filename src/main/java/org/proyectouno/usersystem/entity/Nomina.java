@@ -27,13 +27,16 @@ public class Nomina {
 	private Long id;
 	
 	@Column(nullable = false)
-	private String mes;
+	private Integer mes;
+	
+	@Column(nullable = false)
+	private Integer anio;
 	
 	@Column(name = "fecha_subida", nullable = false)
 	private LocalDate fechaSubida = LocalDate.now();
 	
 	@Column(name ="nombre_archivo", nullable = false)
-	private String nombreAarchivo;
+	private String nombreArchivo;
 	
 	@ManyToOne
 	@JoinColumn(name = "empleado_id", nullable = false)

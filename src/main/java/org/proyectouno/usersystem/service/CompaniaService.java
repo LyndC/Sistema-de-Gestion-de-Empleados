@@ -3,13 +3,16 @@ package org.proyectouno.usersystem.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.proyectouno.usersystem.dto.CompaniaDTO;
 import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
-import org.proyectouno.usersystem.entity.Estado;
+import org.proyectouno.usersystem.enums.Estado;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.mapper.CompaniaMapper;
 import org.proyectouno.usersystem.repository.CompaniaRepository;
 import org.proyectouno.usersystem.repository.DepartamentoRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,87 +20,95 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class CompaniaService {
+public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 
 	private final CompaniaRepository companiaRepository;
-	private final DepartamentoRepository departamentoRepository;
+	private final CompaniaMapper companiaMapper;
 
-	@Transactional // crear empresa
-	public void registrarNuevaCompania(String nombre, String cif, Estado estado) {
-		if (companiaRepository.findByCif(cif).isPresent()) {
-			throw new BusinessException("el CIF: " + cif + "ya existe.");
-		}
-		if (!nombre.matches("^[a-zA-Z0-9À-ÿ\\u00f1\\u00d1]+[a-zA-Z0-9À-ÿ\\u00f1\\u00d1\\s\\.,&'-]*$")) {
-			throw new BusinessException("Formato de nombre inválido, debe empezar por letra o número");
-		}
-		if (!cif.matches("^[ABCDEFGHJNPQRSUVW][0-9]{8}$")) {
-			throw new BusinessException("El formato del CIF no es correcto.");
-		}
-		Compania compania = new Compania();
-		compania.setNombre(nombre);
-		compania.setCif(cif);
-		compania.setEstado(estado != null ? estado : Estado.ACTIVO);
-
-		companiaRepository.save(compania);
+	@Override
+	protected JpaRepository<Compania, Long> getRepository() {
+		return companiaRepository;
 	}
 
-	// metodos para el read
-	public List<Compania> listarTodas() {
-		return companiaRepository.findAll();
+	@Override
+	protected CompaniaDTO toDTO(Compania entity) {
+		return companiaMapper.toDTO(entity);
 	}
 
-	public Optional<Compania> buscarPorNombre(String nombre) {
-		return companiaRepository.findByNombre(nombre);
+	@Override
+	protected Compania toEntity(CompaniaDTO dto) {
+		return companiaMapper.toEntity(dto);
 	}
 
-	public Optional<Compania> buscarPorCif(String cif) {
-		return companiaRepository.findByCif(cif);
+	@Override
+	protected String getNombreEntidad() {
+		return "Compañia";
 	}
 
-	public List<Compania> buscar(String nombre, String cif, Estado estado) {
-		return companiaRepository.buscar(nombre, cif, estado);
-	}
 
-	public List<Compania> listarTodoConDeptos() {
-		return companiaRepository.findAllWithDepartamentos();
-	}
-
-	@Transactional // update
-	public void actualizarCompania(Compania c) {
-		Compania entidad = companiaRepository.findById(c.getId())
-				.orElseThrow(() -> new BusinessException("No encontrada"));
-
-		entidad.setNombre(c.getNombre());
-		entidad.setCif(c.getCif());
-		entidad.setEstado(c.getEstado());
-
-		companiaRepository.save(entidad);
-	}
-
+	@Override
 	@Transactional
-	public void bajaCompania(Long id) {
-	    Compania compania = companiaRepository.findById(id)
-	        .orElseThrow(() -> new BusinessException("Compañía no encontrada"));
+	protected void antesDeGuardar(Compania entidad, CompaniaDTO dto) {
+		companiaRepository.findByCif(dto.getCif())
+        .ifPresent(c -> {
+            if (dto.getId() == null || !c.getId().equals(dto.getId())) {
+                throw new BusinessException("El CIF " + dto.getCif() + " ya está registrado.");
+            }
+        });
 
-	    compania.setEstado(Estado.BAJA_DEFINITIVA);
-
-	    // bajar departamentos
-	    for (Departamento d : compania.getDepartamentos()) {
-	        d.setEstado(Estado.BAJA_DEFINITIVA);
-
-	        // bajar empleados
-	        for (Empleado e : d.getEmpleados()) {
-	            e.setEstado(Estado.BAJA_DEFINITIVA);
-	        }
-	    }
-
-	    companiaRepository.save(compania);
+    if (entidad.getEstado() == null) {
+        entidad.setEstado(Estado.ACTIVO);
+    }
+		
 	}
 
+	@Override
 	@Transactional
-	public void guardar(Compania companiaSeleccionada) {
-		companiaRepository.save(companiaSeleccionada);
+	public void datosActualizados(Compania entidad, CompaniaDTO dto) {
+
+		entidad.setNombre(dto.getNombre());
+		entidad.setCif(dto.getCif());
+		entidad.setEstado(dto.getEstado());
+
+		// cambiamos el estado en cascada a los deptos y emp de la compania
+		for (Departamento d : entidad.getDepartamentos()) {
+			d.setEstado(dto.getEstado());
+
+			for (Empleado e : d.getEmpleados()) {
+				e.setEstado(dto.getEstado());
+			}
+		}
 
 	}
 
+	@Override
+	@Transactional
+	public void bajaLogica(Compania compania) {
+
+		compania.setEstado(Estado.BAJA_DEFINITIVA);
+
+		for (Departamento d : compania.getDepartamentos()) {
+			d.setEstado(Estado.BAJA_DEFINITIVA);
+			for (Empleado e : d.getEmpleados()) {
+				e.setEstado(Estado.BAJA_DEFINITIVA);
+			}
+		}
+
+	}
+
+	public List<CompaniaDTO> listarTodoConDeptos() {
+		return companiaRepository.findAllWithDepartamentos().stream().map(companiaMapper::toDTO).toList();
+	}
+
+	public Optional<CompaniaDTO> buscarPorNombre(String nombre) {
+		return companiaRepository.findByNombre(nombre).map(companiaMapper::toDTO);
+	}
+
+	public Optional<CompaniaDTO> buscarPorCif(String cif) {
+		return companiaRepository.findByCif(cif).map(companiaMapper::toDTO);
+	}
+
+	public List<CompaniaDTO> buscar(String nombre, String cif, Estado estado) {
+		return companiaRepository.buscar(nombre, cif, estado).stream().map(companiaMapper::toDTO).toList();
+	}
 }

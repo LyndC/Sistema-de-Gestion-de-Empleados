@@ -4,43 +4,54 @@
 
 	<div class="card-container">
 		<h:form id="formRegistroCompania">
-			
-			<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-				<h3>#{adminBean.companiaSeleccionada.id eq null ? 'Nueva Compañía' : 'Editar Compañía'}</h3>
+
+			<div
+				style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+				<h3>#{companiaBean.companiaSeleccionada.id == null ? 'Nueva
+					Compañía' : 'Editar Compañía'}</h3>
 
 				<p:commandButton icon="pi pi-times"
 					action="#{adminBean.cambiarVista('LISTA_COMPANIAS')}"
-					update=":form:areaTrabajo" 
-					immediate="true" 
-					process="@this" />
+					update=":form:areaTrabajo" immediate="true" process="@this" />
 			</div>
 
 			<p:panelGrid columns="2" styleClass="ui-fluid">
 				<h:outputLabel value="Nombre" />
-				<p:inputText value="#{adminBean.companiaSeleccionada.nombre}"
+				<p:inputText value="#{companiaBean.companiaSeleccionada.nombre}"
 					required="true" readonly="#{not usuarioBean.admin}" />
 
 				<h:outputLabel value="CIF" />
-				<p:inputText value="#{adminBean.companiaSeleccionada.cif}" required="true"
-					readonly="#{not usuarioBean.admin}" />
-				
+				<p:inputText value="#{companiaBean.companiaSeleccionada.cif}"
+					required="true" readonly="#{not usuarioBean.admin}" />
+
 				<p:outputLabel value="Fecha de Registro:" />
-				<p:calendar value="#{adminBean.companiaSeleccionada.fechaRegistro}"
-					pattern="yyyy-MM-dd" disabled="true" readonlyInput="true" />
-					
+				<p:calendar
+					value="#{companiaBean.companiaSeleccionada.fechaRegistro}"
+					pattern="yyyy-MM-dd" disabled="false" readonlyInput="true" />
+
 				<h:outputLabel value="Estado:" />
-				<p:selectOneMenu value="#{adminBean.companiaSeleccionada.estado}" required="true">
-					<f:selectItems value="#{adminBean.estados}" var="est" 
-								   itemLabel="#{est}" itemValue="#{est}" />
-				</p:selectOneMenu>
+				<h:panelGroup>
+					
+					<h:outputText value="ACTIVO"
+						rendered="#{companiaBean.companiaSeleccionada.id == null}"
+						style="font-weight:bold; color:green;" />
+
+					<p:selectOneMenu
+						value="#{companiaBean.companiaSeleccionada.estado}"
+						rendered="#{companiaBean.companiaSeleccionada.id != null}">
+						<f:selectItems value="#{companiaBean.estados}" var="est"
+							itemLabel="#{est}" itemValue="#{est}" />
+					</p:selectOneMenu>
+				</h:panelGroup>
+
+
 			</p:panelGrid>
 
 			<div style="margin-top: 20px; text-align: right;">
-				
+
 
 				<p:commandButton value="Guardar" icon="pi pi-save"
-					action="#{adminBean.registrarNuevaCompania()}" 
-					process="@form"
+					action="#{companiaBean.registrarNuevaCompania()}" process="@form"
 					update=":form:areaTrabajo :form:msgs"
 					rendered="#{usuarioBean.admin}" />
 			</div>

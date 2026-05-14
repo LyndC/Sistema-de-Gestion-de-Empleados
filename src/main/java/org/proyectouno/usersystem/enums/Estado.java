@@ -1,4 +1,4 @@
-package org.proyectouno.usersystem.entity;
+package org.proyectouno.usersystem.enums;
 
 import lombok.*;
 

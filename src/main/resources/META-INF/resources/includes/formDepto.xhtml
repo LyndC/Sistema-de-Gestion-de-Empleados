@@ -5,7 +5,7 @@
 	<div class="card-container">
 		<div
 			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-			<h3>#{adminBean.editarDepartamento ? 'Editar Departamento' : 'Nuevo
+			<h3>#{departamentoBean.editarDepartamento ? 'Editar Departamento' : 'Nuevo
 				Departamento'}</h3>
 
 			<p:commandButton icon="pi pi-times"
@@ -15,17 +15,17 @@
 
 		<p:panelGrid columns="2" styleClass="ui-fluid">
 			<h:outputLabel value="Nombre" />
-			<p:inputText value="#{adminBean.deptoSeleccionado.nombre}"
+			<p:inputText value="#{departamentoBean.departamentoSeleccionado.nombre}"
 				required="true" readonly="#{not usuarioBean.admin}" />
 
 
 			<h:outputLabel value="Compañía:" />
-			<h:outputText value="#{adminBean.deptoSeleccionado.compania.nombre}" />
+			<h:outputText value="#{departamentoBean.departamentoSeleccionado.compania.nombre}" />
 
 			<h:outputLabel value="Estado:" />
-			<p:selectOneMenu value="#{adminBean.deptoSeleccionado.estado}"
+			<p:selectOneMenu value="#{departamentoBean.departamentoSeleccionado.estado}"
 				required="true">
-				<f:selectItems value="#{adminBean.estados}" var="est"
+				<f:selectItems value="#{departamentoBean.estados}" var="est"
 					itemLabel="#{est.name()}" itemValue="#{est}" />
 			</p:selectOneMenu>
 		</p:panelGrid>
@@ -34,7 +34,7 @@
 			
 
 			<p:commandButton value="Guardar" icon="pi pi-save"
-				action="#{adminBean.registrarNuevoDepartamento()}" process="@form"
+				action="#{departamentoBean.guardarDepartamento()}" process="@form"
 				update=":form:areaTrabajo :form:msgs"
 				rendered="#{usuarioBean.admin}" />
 		</div>
