@@ -40,20 +40,18 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
 	@Query("SELECT e FROM Empleado e WHERE e.rol = :rol")
 	List<Empleado> findByRol(@Param("rol") Rol rol);
 
-	@Query("SELECT e FROM Empleado e WHERE "
-	        + "(:nombre IS NULL OR LOWER(e.nombre) LIKE LOWER(CONCAT('%', :nombre, '%'))) AND "
-	        + "(:apellidos IS NULL OR LOWER(e.apellidos) LIKE LOWER(CONCAT('%', :apellidos, '%'))) AND "
-	        + "(:dni IS NULL OR e.dni LIKE CONCAT('%', :dni, '%')) AND "
-	        + "(:estado IS NULL OR e.estado = :estado) AND "
-	        + "(:idDepartamento IS NULL OR e.departamento.id = :idDepartamento) AND " 
-	        + "(:idCompania IS NULL OR e.departamento.compania.id = :idCompania)")    
-	List<Empleado> buscarConFiltros(
-	        @Param("nombre") String nombre, 
-	        @Param("apellidos") String apellidos,
-	        @Param("dni") String dni, 
-	        @Param("estado") Estado estado, 
-	        @Param("idCompania") Long idCompania,   
-	        @Param("idDepartamento") Long idDepartamento); 
+	@Query("""
+		    SELECT e FROM Empleado e
+		    WHERE (:nombre IS NULL OR e.nombre ILIKE :nombre)
+		      AND (:apellidos IS NULL OR e.apellidos ILIKE :apellidos)
+		      AND (:dni IS NULL OR e.dni ILIKE :dni)
+		      AND (:estado IS NULL OR e.estado = :estado)
+		      AND (:idDepartamento IS NULL OR e.departamento.id = :idDepartamento)
+		      AND (:idCompania IS NULL OR e.departamento.compania.id = :idCompania)
+		""")					
+	List<Empleado> buscarConFiltros(@Param("nombre") String nombre, @Param("apellidos") String apellidos,
+			@Param("dni") String dni, @Param("estado") Estado estado, @Param("idCompania") Long idCompania,
+			@Param("idDepartamento") Long idDepartamento);
 
 	@Query("SELECT e FROM Empleado e JOIN FETCH e.departamento d JOIN FETCH d.compania c")
 	List<Empleado> findAllFull();

@@ -16,7 +16,7 @@
 
 		<p:commandButton value="Nuevo Departamento" icon="pi pi-plus"
 			action="#{adminBean.cambiarVista('FORM_DEPTO')}"
-			actionListener="#{departamentoBean.prepararNuevoDepartamento(departamentoBean.companiaSeleccionada)}"
+			actionListener="#{departamentoBean.prepararNuevoDepartamento(departamentoBean.companiaSeleccionada.id)}"
 			update=":form:areaTrabajo" 
             styleClass="ui-button-primary" />
 	</div>
@@ -35,21 +35,7 @@
                    value="#{depto.estado}" rounded="true" />
 		</p:column>
 
-		<p:column headerText="Acciones" style="width: 120px; text-align: center;">
-			<p:commandButton icon="pi pi-pencil" 
-				action="#{adminBean.cambiarVista('FORM_DEPTO')}"
-				actionListener="#{departamentoBean.prepararEditarDepartamento(depto)}"
-				update=":form:areaTrabajo" 
-                styleClass="edit-button rounded-button ui-button-flat" />
-			
-			<p:commandButton icon="pi pi-trash" 
-                action="#{departamentoBean.eliminarDepartamento(depto)}"
-				update=":form:areaTrabajo :form:msgs" 
-                styleClass="ui-button-danger ui-button-flat rounded-button">
-				<p:confirm header="Confirmación" message="¿Eliminar el departamento #{depto.nombre}?" 
-                           icon="pi pi-exclamation-triangle" />
-			</p:commandButton>
-		</p:column>
+		
 	</p:dataTable>
 
 </ui:composition>

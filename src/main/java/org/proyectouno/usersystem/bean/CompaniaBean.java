@@ -25,6 +25,7 @@ import lombok.Setter;
 public class CompaniaBean implements Serializable {
 
 	private final CompaniaService companiaService;
+	private final AdminBean adminBean;
 
 	private List<CompaniaDTO> listaCompanias;
 
@@ -62,6 +63,7 @@ public class CompaniaBean implements Serializable {
 
 			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito",
 					editando ? "Compañía actualizada correctamente" : "Compañía registrada correctamente");
+					this.adminBean.cambiarVista("LISTA_COMPANIAS");
 
 		} catch (BusinessException e) {
 			addMensaje(FacesMessage.SEVERITY_WARN, "Error de validación", e.getMessage());
@@ -90,11 +92,7 @@ public class CompaniaBean implements Serializable {
 	}
 
 	public void prepararEditarCompania(CompaniaDTO dto) {
-		this.companiaSeleccionada = new CompaniaDTO();
-		this.companiaSeleccionada.setId(dto.getId());
-		this.companiaSeleccionada.setNombre(dto.getNombre());
-		this.companiaSeleccionada.setCif(dto.getCif());
-		this.companiaSeleccionada.setEstado(dto.getEstado());
+		this.companiaSeleccionada = dto;
 		this.editarC = true;
 	}
 

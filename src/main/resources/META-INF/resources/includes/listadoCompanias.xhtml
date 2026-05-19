@@ -34,7 +34,7 @@
 
 		</div>
 
-		<p:commandButton value="Nueva" icon="pi pi-plus"
+		<p:commandButton value="Nueva Compañia" icon="pi pi-plus"
 			action="#{adminBean.cambiarVista('FORM_COMPANIA')}"
 			actionListener="#{companiaBean.prepararNuevaCompania()}"
 			update=":form:areaTrabajo" process="@this"
@@ -74,7 +74,7 @@
 
 								<p:menuitem value="Añadir departamento" icon="pi pi-plus"
 									action="#{adminBean.cambiarVista('FORM_DEPTO')}"
-									actionListener="#{departamentoBean.prepararNuevoDepartamento(comp)}"
+									actionListener="#{departamentoBean.prepararNuevoDepartamento(comp.id)}"
 									update=":form:areaTrabajo" />
 
 								<p:menuitem value="Ver departamentos" icon="pi pi-list"

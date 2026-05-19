@@ -11,7 +11,6 @@ import org.proyectouno.usersystem.enums.Estado;
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.mapper.CompaniaMapper;
 import org.proyectouno.usersystem.repository.CompaniaRepository;
-import org.proyectouno.usersystem.repository.DepartamentoRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

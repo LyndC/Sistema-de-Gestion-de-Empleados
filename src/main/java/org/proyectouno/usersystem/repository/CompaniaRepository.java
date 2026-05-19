@@ -29,8 +29,9 @@ public interface CompaniaRepository extends JpaRepository<Compania, Long> {
 
 	@Query("""
 			SELECT c FROM Compania c
-			WHERE (:nombre IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')))
-			AND (:cif IS NULL OR c.cif LIKE CONCAT('%', :cif, '%'))
+			WHERE (:nombre IS NULL OR LOWER(c.nombre) LIKE CONCAT('%', LOWER(:nombre), '%'))
+			AND (:cif IS NULL OR LOWER(c.cif) LIKE CONCAT('%', LOWER(:cif), '%'))
+			AND (:estado IS NULL OR c.estado LIKE CONCAT('%', :estado, '%'))
 			AND (:estado IS NULL OR c.estado = :estado)
 			""")
 	List<Compania> buscar(String nombre, String cif, Estado estado);

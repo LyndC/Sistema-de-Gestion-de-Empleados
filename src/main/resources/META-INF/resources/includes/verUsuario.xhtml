@@ -9,28 +9,28 @@
 
 		<p:panelGrid columns="2" styleClass="ui-fluid">
 			<h:outputLabel value="Nombre:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.nombre}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.nombre}" />
 
 			<h:outputLabel value="Apellidos:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.apellidos}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.apellidos}" />
 
 			<h:outputLabel value="DNI:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.dni}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.dni}" />
 
 			<h:outputLabel value="Email:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.email}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.email}" />
 
 			<h:outputLabel value="Teléfono:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.telefono}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.telefono}" />
 
 			<h:outputLabel value="Compañía:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.compania.nombre}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.nombreCompania}" />
 
 			<h:outputLabel value="Departamento:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.departamento.nombre}" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.nombreDepartamento}" />
 
 			<h:outputLabel value="Salario Mensual:" style="font-weight:bold" />
-			<h:outputText value="#{adminBean.empleadoSeleccionado.salario}">
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.salario}">
                 <f:convertNumber type="currency" currencySymbol="€" locale="es_ES" />
             </h:outputText>
 
@@ -38,9 +38,9 @@
 			<h:panelGroup>
 				<span class="customer-badge"
 					style="padding: 5px 10px; border-radius: 4px; font-weight: bold; 
-                     background-color: #{adminBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#dcfce7' : '#fee2e2'}; 
-                     color: #{adminBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#166534' : '#991b1b'};">
-					#{adminBean.empleadoSeleccionado.estado} 
+                     background-color: #{empleadoBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#dcfce7' : '#fee2e2'}; 
+                     color: #{empleadoBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#166534' : '#991b1b'};">
+					#{empleadoBean.empleadoSeleccionado.estado} 
                 </span>
             </h:panelGroup> </p:panelGrid>
 

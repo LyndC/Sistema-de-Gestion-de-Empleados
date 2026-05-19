@@ -20,7 +20,7 @@
 
 
 			<h:outputLabel value="Compañía:" />
-			<h:outputText value="#{departamentoBean.departamentoSeleccionado.compania.nombre}" />
+			<h:outputText value="#{departamentoBean.companiaSeleccionada.nombre}" />
 
 			<h:outputLabel value="Estado:" />
 			<p:selectOneMenu value="#{departamentoBean.departamentoSeleccionado.estado}"
@@ -33,10 +33,12 @@
 		<div style="margin-top: 20px; text-align: right;">
 			
 
-			<p:commandButton value="Guardar" icon="pi pi-save"
-				action="#{departamentoBean.guardarDepartamento()}" process="@form"
-				update=":form:areaTrabajo :form:msgs"
-				rendered="#{usuarioBean.admin}" />
+			<p:commandButton value="Guardar" 
+                 icon="pi pi-save"
+                 action="#{departamentoBean.guardarDepartamento()}" 
+                 process="@form"
+                 update=":form:areaTrabajo :form:msgs"
+                 rendered="#{usuarioBean.admin}" />
 		</div>
 	</div>
 </ui:composition>

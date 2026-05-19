@@ -94,13 +94,13 @@ public class AdminBean implements Serializable {
                 return "includes/formCompania.xhtml";
             case "FORM_DEPTO":
                 return "includes/formDepto.xhtml";
-            case "FORM_USUARIO":
+            case "FORM_EMPLEADO":
                 return "includes/formEmp.xhtml";
             case "LISTADO":
                 return "includes/listado.xhtml";
             case "LISTA_COMPANIAS":
                 return "includes/listadoCompanias.xhtml";
-            case "VER_USUARIO":
+            case "VER_EMPLEADO":
                 return "includes/verUsuario.xhtml";
             case "LISTA_DEPTOS":
                 return "includes/listaDepartamentos.xhtml";
@@ -111,6 +111,7 @@ public class AdminBean implements Serializable {
 
     public void cambiarVista(String vista) {
         this.vistaActual = vista;
+        this.cargarDatos();
     }
 
     public Estado[] getEstados() {

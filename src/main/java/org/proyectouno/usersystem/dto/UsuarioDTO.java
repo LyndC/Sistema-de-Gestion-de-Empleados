@@ -28,7 +28,7 @@ public class UsuarioDTO implements Serializable {
 		@NotBlank(message = "Introduzca su Username.")
 		private String username;
 		@NotBlank(message = "Email obligatorio.")
-		@Email(message="Formato incorrecto.")
+		//@Email(message="Formato incorrecto.")
 		private String email;
 		private Rol rol;
 		private Estado estado;

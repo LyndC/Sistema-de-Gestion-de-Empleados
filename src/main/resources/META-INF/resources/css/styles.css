@@ -78,3 +78,9 @@ body {background-color: #f4f7f6;
 .metric-card.red i{
     color:#ef4444;
 }
+
+.miMensajeError{
+    color:red;
+    font-size:12px;
+    margin-left:5px;
+}

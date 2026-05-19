@@ -37,7 +37,7 @@ public class EmpleadoDTO extends UsuarioDTO {
 	private String telefono;
 	
 	private Double salario = 0.0;
-	private LocalDate fechaAlta;
+	private LocalDate fechaAlta = LocalDate.now();
 	private LocalDate fechaBaja;
 	
 	//datos de las relaciones con compañias y deptos

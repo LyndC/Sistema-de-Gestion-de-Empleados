@@ -28,6 +28,7 @@ public class DepartamentoBean implements Serializable {
 
 	private final DepartamentoService departamentoService;
 	private final CompaniaService companiaService;
+	private final AdminBean adminBean;
 	
 	private List<DepartamentoDTO> listaDepartamentos;
 	private List<CompaniaDTO> listaCompanias;
@@ -67,7 +68,7 @@ public class DepartamentoBean implements Serializable {
 
 			departamentoSeleccionado = new DepartamentoDTO();
 			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito", "Departamento guardado correctamente");
-
+			this.adminBean.cambiarVista("LISTA_COMPANIAS");
 		} catch (BusinessException e) {
 			addMensaje(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
 		}
@@ -79,6 +80,9 @@ public class DepartamentoBean implements Serializable {
 		this.departamentoSeleccionado.setEstado(Estado.ACTIVO);
 		this.editarDepartamento = false;
 		
+		if(companiaId != null) {
+			this.companiaSeleccionada = companiaService.buscarPorId(companiaId);
+		}
 	}
 
 	public void prepararEditarDepartamento(DepartamentoDTO dto) {

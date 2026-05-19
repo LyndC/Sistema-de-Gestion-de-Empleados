@@ -9,12 +9,14 @@
 
     <p:menuitem value="Inicio"
         icon="pi pi-home"
-        action="#{adminBean.cambiarVista('INICIO')}"
+        action="#{adminBean.cambiarVista('INICIO')}" process ="@this"
+        inmediate = "true"
         update=":form:areaTrabajo" />
 
     <p:menuitem value="Empleados"
         icon="pi pi-users"
-        action="#{adminBean.cambiarVista('LISTADO')}"
+        action="#{adminBean.cambiarVista('LISTADO')}" process = "@this"
+        inmediate = "true"
         update=":form:areaTrabajo" />
 
     
@@ -22,7 +24,8 @@
 
         <p:menuitem value="Listado Compañias"
             icon="pi pi-building"
-            action="#{adminBean.cambiarVista('LISTA_COMPANIAS')}"
+            action="#{adminBean.cambiarVista('LISTA_COMPANIAS')}" process = "@this"
+            inmediate = "true"
             update=":form:areaTrabajo" />
 
        

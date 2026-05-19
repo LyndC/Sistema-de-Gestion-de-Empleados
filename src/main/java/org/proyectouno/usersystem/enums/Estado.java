@@ -15,4 +15,5 @@ public enum Estado {
 		this.nombre= nombre;
 	}
 	
+	
 }

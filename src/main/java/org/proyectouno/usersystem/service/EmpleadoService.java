@@ -132,9 +132,16 @@ public class EmpleadoService extends BaseService<Empleado, EmpleadoDTO, Long> {
 			}
 		}
 
-		String n = (nombre == null || nombre.isBlank()) ? null : nombre;
-		String a = (apellidos == null || apellidos.isBlank()) ? null : apellidos;
-		String d = (dni == null || dni.isBlank()) ? null : dni;
+		String n = (nombre == null || nombre.isBlank())
+		        ? null
+		        : "%" + nombre.trim() + "%";
+
+		String a = (apellidos == null || apellidos.isBlank())
+		        ? null
+		        : "%" + apellidos.trim() + "%";
+		String d = (dni == null || dni.isBlank())
+				? null
+						: "%" + dni.trim() + "%";
 
 		return empleadoRepository.buscarConFiltros(n, a, d, estado, idCompania, idDepartamento).stream()
 				.map(empleadoMapper::toDTO).toList();

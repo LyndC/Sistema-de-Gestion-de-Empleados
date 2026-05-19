@@ -3,115 +3,141 @@
 	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
 
 	<div class="card-container">
-
 		<div
 			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-			<h3>#{empleadoBean.nuevoEmpleado.id eq null ? 'Nuevo Empleado' :
-				'Editar Empleado'}</h3>
-
+			<h3 style="margin: 0;">#{empleadoBean.nuevoEmpleado.id eq null ?
+				'Nuevo Empleado' : 'Editar Empleado'}</h3>
 			<p:commandButton icon="pi pi-times"
-				action="#{adminBean.cambiarVista('LISTADO')}"
-				update=":form:areaTrabajo" />
+				action="#{adminBean.cambiarVista('LISTADO')}" process="@this"
+				immediate="true" update=":form:areaTrabajo"
+				styleClass="ui-button-flat" />
 		</div>
 
-		<h:form id="formEmpleado">
+		<h:panelGroup rendered="#{adminBean.vistaActual eq 'FORM_EMPLEADO'}">
+			<p:outputPanel id="panelFormulario" styleClass="w-full">
+				<p:growl id="growlForm" showDetail="true" keepAlive="true" />
+				<p:panelGrid columns="2" layout="grid"
+					styleClass="ui-fluid ui-formgrid">
 
-			<p:panelGrid columns="2" styleClass="ui-fluid">
+					<h:outputLabel value="Username" />
+					<h:panelGroup>
+						<p:inputText id="user"
+							value="#{empleadoBean.nuevoEmpleado.username}" autocomplete="off"
+							readonly="#{not usuarioBean.admin}" />
+						<p:message for="user" display="text" />
+					</h:panelGroup>
 
-				<h:outputLabel value="Username" />
-				<p:inputText value="#{empleadoBean.nuevoEmpleado.username}"
-					required="true" readonly="#{not usuarioBean.admin}" />
 
-				<h:outputLabel value="Password" />
-				<p:password value="#{empleadoBean.nuevoEmpleado.password}"
-					toggleMask="true" rendered="#{usuarioBean.admin}" />
+					<h:outputLabel for="password" value="Contraseña:"
+						style="font-weight:bold" />
+					<h:panelGroup>
 
-				<h:outputLabel value="Nombre" />
-				<p:inputText value="#{empleadoBean.nuevoEmpleado.nombre}"
-					required="true" readonly="#{not usuarioBean.admin}" />
+						<p:password id="password"
+							value="#{empleadoBean.nuevoEmpleado.password}"
+							disabled="#{empleadoBean.editarEmpleado}"
+							placeholder="#{empleadoBean.editarEmpleado ? 'No se puede modificar aquí' : 'Introduce contraseña'}"
+							autocomplete="new-password" style="width: 100%;" />
+						<p:message for="password" display="text" />
+					</h:panelGroup>
+					<h:outputLabel value="Nombre" />
+					<h:panelGroup>
+						<p:inputText id="nom" value="#{empleadoBean.nuevoEmpleado.nombre}" />
+						<p:message for="nom" display="text" />
+					</h:panelGroup>
 
-				<h:outputLabel value="Apellidos" />
-				<p:inputText value="#{empleadoBean.nuevoEmpleado.apellidos}"
-					required="true" readonly="#{not usuarioBean.admin}" />
+					<h:outputLabel value="Apellidos" />
+					<h:panelGroup>
+						<p:inputText id="apellidos"
+							value="#{empleadoBean.nuevoEmpleado.apellidos}" />
+						<p:message for="apellidos" display="text" />
+					</h:panelGroup>
 
-				<h:outputLabel value="DNI" />
-				<p:inputText value="#{empleadoBean.nuevoEmpleado.dni}" required="true"
-					readonly="#{not usuarioBean.admin}" />
+					<h:outputLabel value="DNI" />
+					<h:panelGroup>
+						<p:inputText id="dni" value="#{empleadoBean.nuevoEmpleado.dni}" />
+						<p:message for="dni" display="text" />
+					</h:panelGroup>
 
-				<h:outputLabel value="Email" />
-				<p:inputText value="#{empleadoBean.nuevoEmpleado.email}"
-					readonly="#{not usuarioBean.admin}" />
+					<h:outputLabel value="Email" />
+					<p:inputText value="#{empleadoBean.nuevoEmpleado.email}" />
 
-				<h:outputLabel value="Teléfono" />
-				<p:inputText value="#{empleadoBean.nuevoEmpleado.telefono}"
-					readonly="#{not usuarioBean.admin}" />
+					<h:outputLabel value="Teléfono" />
+					<h:panelGroup>
+						<p:inputText id="telefono"
+							value="#{empleadoBean.nuevoEmpleado.telefono}" />
+						<p:message for="telefono" display="text" />
+					</h:panelGroup>
 
-				<p:outputLabel value="Salario:" />
-				<p:inputNumber value="#{empleadoBean.nuevoEmpleado.salario}"
-					rendered="#{usuarioBean.admin}" />
+					<h:outputLabel value="Fecha de Alta:" />
+					<h:panelGroup>
+						<p:datePicker id="fec"
+							value="#{empleadoBean.nuevoEmpleado.fechaAlta}"
+							pattern="dd/MM/yyyy" showIcon="true" readonlyInput="true" />
+						<p:message for="fec" display="text" />
+					</h:panelGroup>
 
-				<p:outputLabel value="Compañía:" />
+					<h:outputLabel for="salario" value="Salario:"
+						style="font-weight:bold" />
+					<h:panelGroup>
+						<p:inputText id="salario"
+							value="#{empleadoBean.nuevoEmpleado.salario}" />
+						<p:message for="salario" display="text" />
+					</h:panelGroup>
 
-				<h:panelGroup rendered="#{not adminBean.editarEmpleado}">
-					<p:selectOneMenu value="#{empleadoBean.companiaSeleccionada}"
-						converter="#{entityConverter}">
-						<f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
-						<f:selectItems value="#{companiaBean.listaCompanias}" var="c"
-							itemLabel="#{c.nombre}" itemValue="#{c}" />
+					<h:outputLabel value="Estado:" />
 
-						<p:ajax listener="#{departamentoBean.actualizarDepartamentosFormulario}"
-							process="@this" update="comboDepto" />
-					</p:selectOneMenu>
-				</h:panelGroup>
+					<h:panelGroup>
+						<h:outputText value="ACTIVO"
+							rendered="#{empty empleadoBean.nuevoEmpleado.id}"
+							style="font-weight:bold; color:green;" />
 
-				<h:panelGroup rendered="#{empleadoBean.editarEmpleado}">
-					<p:inputText value="#{empleadoBean.companiaSeleccionada.nombre}"
-						readonly="true" disabled="true" style="width: 100%; opacity: 0.8;" />
-				</h:panelGroup>
+						<p:selectOneMenu
+							rendered="#{not empty empleadoBean.nuevoEmpleado.id}"
+							value="#{empleadoBean.nuevoEmpleado.estado}">
+							<f:selectItems value="#{empleadoBean.estados}" />
+						</p:selectOneMenu>
+					</h:panelGroup>
 
-				<p:outputLabel value="Departamento:" />
-				<p:selectOneMenu id="comboDepto"
-					value="#{empleadoBean.nuevoEmpleado.departamento}"
-					converter="#{entityConverter}">
-					<f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
-					<f:selectItems value="#{departamentoBean.listaDepartamentosFiltrados}"
-						var="d" itemLabel="#{d.nombre}" itemValue="#{d}" />
-				</p:selectOneMenu>
+					<h:outputLabel value="Compañía:" style="font-weight:bold" />
+					<h:panelGroup id="wrapperCompania">
+						<h:outputText value="#{empleadoBean.nuevoEmpleado.nombreCompania}"
+							rendered="#{empleadoBean.editarEmpleado}"
+							style="font-size: 1.1rem; color: #555; font-weight: bold;" />
 
-				<p:outputLabel value="Fecha Alta:" />
-				<p:calendar value="#{empleadoBean.nuevoEmpleado.fechaAlta}"
-					pattern="yyyy-MM-dd" disabled="false" />
+						<p:selectOneMenu id="compania"
+							value="#{empleadoBean.companiaIdFormulario}"
+							rendered="#{not empleadoBean.editarEmpleado}"
+							style="width: 100%;">
+							<f:selectItem itemLabel="Seleccione Compañía" itemValue="" />
+							<f:selectItems value="#{empleadoBean.listaCompanias}" var="comp"
+								itemLabel="#{comp.nombre}" itemValue="#{comp.id}" />
+							<p:ajax event="change" process="compania" update="departamento"
+								listener="#{empleadoBean.actualizarDepartamentosFormulario}" />
+						</p:selectOneMenu>
+					</h:panelGroup>
 
-				<p:outputLabel value="Fecha Baja:" />
-				<p:calendar value="#{empleadoBean.nuevoEmpleado.fechaBaja}"
-					pattern="yyyy-MM-dd" disabled="false" />
+					<h:outputLabel value="Departamento" />
+					<h:panelGroup id="wrapperDepartamento">
+						<p:selectOneMenu id="departamento"
+							value="#{empleadoBean.nuevoEmpleado.idDepartamento}">
+							<f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
+							<f:selectItems
+								value="#{empleadoBean.listaDepartamentosFormulario}" var="d"
+								itemLabel="#{d.nombre}" itemValue="#{d.id}" />
+						</p:selectOneMenu>
+					</h:panelGroup>
+				</p:panelGrid>
 
-				<p:outputLabel value="Estado de la Cuenta:"
-					rendered="#{usuarioBean.admin}" />
-				<p:selectOneMenu value="#{adminBean.nuevoEmpleado.estado}"
-					rendered="#{usuarioBean.admin}">
-					<f:selectItems value="#{adminBean.estados}" var="est"
-						itemLabel="#{est}" itemValue="#{est}" />
-				</p:selectOneMenu>
-
-			</p:panelGrid>
-
-			<div style="margin-top: 20px; text-align: right;">
-
-				<p:commandButton value="Volver" icon="pi pi-arrow-left"
-					action="#{adminBean.cambiarVista('LISTADO')}"
-					update=":form:areaTrabajo" styleClass="ui-button-secondary"
-					immediate="true" process="@this" />
-
-				<p:commandButton value="Guardar" icon="pi pi-save"
-					action="#{empleadoBean.registrarNuevoEmpleado()}" process="@form"
-					update=":form:areaTrabajo :form:msgs"
-					rendered="#{usuarioBean.admin}" />
-
-			</div>
-
-		</h:form>
-
+				<div style="text-align: right; margin-top: 25px;">
+					<p:commandButton
+						value="#{empleadoBean.editarEmpleado ? 'Actualizar Usuario' : 'Guardar Usuario'}"
+						action="#{empleadoBean.guardarEmpleado}"
+						process="panelFormulario"
+						
+						update="@form :form:areaTrabajo :form:mensajes"
+						icon="#{empleadoBean.editarEmpleado ? 'pi pi-refresh' : 'pi pi-save'}" />
+				</div>
+			</p:outputPanel>
+		</h:panelGroup>
 	</div>
-
 </ui:composition>

@@ -1,6 +1,7 @@
 package org.proyectouno.usersystem.bean;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.proyectouno.usersystem.dto.EmpleadoDTO;
 import org.proyectouno.usersystem.enums.Estado;
 import org.proyectouno.usersystem.enums.Rol;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.repository.EmpleadoRepository;
 import org.proyectouno.usersystem.service.CompaniaService;
 import org.proyectouno.usersystem.service.DepartamentoService;
 import org.proyectouno.usersystem.service.EmpleadoService;
@@ -32,6 +34,8 @@ public class EmpleadoBean implements Serializable {
 	private final EmpleadoService empleadoService;
 	private final CompaniaService companiaService;
 	private final DepartamentoService departamentoService;
+	private final AdminBean adminBean;
+	private final EmpleadoRepository empleadoRepository;
 
 	private List<EmpleadoDTO> listaEmpleados;
 	private List<CompaniaDTO> listaCompanias;
@@ -58,36 +62,48 @@ public class EmpleadoBean implements Serializable {
 	@PostConstruct
 	public void init() {
 		nuevoEmpleado = new EmpleadoDTO();
-		cargarDatos();
+		nuevoEmpleado.setEstado(Estado.ACTIVO);
+		 this.listaEmpleados = empleadoService.listarTodos();
+		//cargarDatos();
 	}
 
 	public void cargarDatos() {
-		this.listaEmpleados = empleadoService.listarTodos(); // List<EmpleadoDTO>
-		this.listaCompanias = companiaService.listarTodos(); // List<CompaniaDTO>
+		this.listaEmpleados = empleadoService.buscarConFiltros(filtroNombre, filtroApellidos, filtroDni, filtroEstado, companiaIdFormulario, companiaIdFormulario);
+		this.listaCompanias = companiaService.listarTodos(); 
+		
 	}
 
 	// método para crear nuevo empleado o editar empleado
 	public void guardarEmpleado() {
-		try {
-			nuevoEmpleado.setIdCompania(companiaIdFormulario);
-
+		try { 
+			if(this.editarEmpleado) {
+				nuevoEmpleado.setIdCompania(companiaIdFormulario);
+			}
+			
 			if (nuevoEmpleado.getId() == null) {
 				nuevoEmpleado.setRol(Rol.USER);
-
 				empleadoService.guardarDTO(nuevoEmpleado);
-			} else {
+			} 
+			else {
 				empleadoService.actualizar(nuevoEmpleado.getId(), nuevoEmpleado);
 			}
-
-			cargarDatos();
-			limpiarFormulario();
+			this.empleadoRepository.flush();
+			
+			//cargarDatos();
+			this.limpiarFormulario();
+			
 			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito", "Empleado guardado correctamente.");
-			this.vistaActual = "LISTADO";
+			this.adminBean.cambiarVista("LISTADO");
 
 		} catch (BusinessException e) {
 			addMensaje(FacesMessage.SEVERITY_ERROR, "Error",
 					"No se pudo guardar el empleado: " + e.getLocalizedMessage());
+		} catch(Exception e) {
+			addMensaje(FacesMessage.SEVERITY_ERROR, "Error de Base de Datos",
+	                "El teléfono o usuario ya se encuentra registrado en el sistema.");
 		}
+		System.out.println("ENTRA EN GUARDAR EMPLEADO");
+		
 	}
 
 	public void cambiarEstado(EmpleadoDTO empleado, Estado nuevoEstado) {
@@ -124,11 +140,13 @@ public class EmpleadoBean implements Serializable {
 
 	public void prepararNuevoEmpleado() {
 		this.nuevoEmpleado = new EmpleadoDTO();
+		this.nuevoEmpleado.setFechaAlta(LocalDate.now());
+		this.nuevoEmpleado.setEstado(Estado.ACTIVO);
 		this.companiaIdFormulario = null;// estado inicial para poder seleccionar compania
 		this.listaDepartamentosFormulario = new ArrayList<>();
 		this.editarEmpleado = false;
 		this.listaCompanias = companiaService.listarTodos();
-		this.vistaActual = "FORM_EMPLEADO";
+		this.adminBean.cambiarVista("FORM_EMPLEADO"); 
 	}
 
 	public void prepararEditarEmpleado(EmpleadoDTO empleado) {
@@ -137,23 +155,27 @@ public class EmpleadoBean implements Serializable {
 		this.listaCompanias = companiaService.listarTodos();
 		this.companiaIdFormulario = empleado.getIdCompania();
 		actualizarDepartamentosFormulario();
-		this.vistaActual = "FORM_EMPLEADO";
+		this.adminBean.cambiarVista("FORM_EMPLEADO");
+		System.out.println("editando empleado");
+		
 	}
 
 	public void prepararVisualizarEmpleado(EmpleadoDTO empleado) {
 		this.empleadoSeleccionado = empleado;
-		this.vistaActual = "VER_EMPLEADO";
+		this.adminBean.cambiarVista("VER_EMPLEADO");
+		System.out.println("Visualizando empleado");
+		
 	}
 
 	public void aplicarFiltros() {
 		this.listaEmpleados = empleadoService.buscarConFiltros(filtroNombre, filtroApellidos, filtroDni, filtroEstado,
 				filtroCompaniaId, filtroDeptoId);
 	}
-
+	//para filtrar
 	public void actualizarDepartamentosFiltro() {
 		this.filtroDeptoId = null;
 		if (filtroCompaniaId != null) {
-			this.listaDepartamentosFiltro = departamentoService.buscarPorCompaniaId(filtroCompaniaId);
+			this.listaDepartamentosFiltro = departamentoService.buscarPorCompaniaId(this.companiaIdFormulario);
 		} else {
 			this.listaDepartamentosFiltro = new ArrayList<>();
 		}
@@ -169,9 +191,11 @@ public class EmpleadoBean implements Serializable {
 		listaDepartamentosFiltro = new ArrayList<>();
 		cargarDatos();
 	}
-
+	//metodo para crear o editar empleado
 	public void actualizarDepartamentosFormulario() {
+		if(!this.editarEmpleado) {
 		nuevoEmpleado.setIdDepartamento(null);
+		}
 		if (companiaIdFormulario != null) {
 			this.listaDepartamentosFormulario = departamentoService.buscarPorCompaniaId(companiaIdFormulario);
 		} else {
