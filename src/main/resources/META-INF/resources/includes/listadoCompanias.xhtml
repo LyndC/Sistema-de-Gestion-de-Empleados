@@ -2,21 +2,21 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
 
-
 	<div
-		style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+		style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px">
 
 		<h2 style="margin: 0; color: #0f172a;">Lista de Compañías</h2>
+
 		<div
 			style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
 
-			<p:inputText value="#{companiaBean.filtroNombre}"
+			<p:inputText value="#{companiaBean.filtro.nombre}"
 				placeholder="Nombre" style="width:200px;" />
 
-			<p:inputText value="#{companiaBean.filtroCif}" placeholder="CIF"
+			<p:inputText value="#{companiaBean.filtro.cif}" placeholder="CIF"
 				style="width:160px;" />
 
-			<p:selectOneMenu value="#{companiaBean.filtroEstado}"
+			<p:selectOneMenu value="#{companiaBean.filtro.estado}"
 				style="width:160px;">
 				<f:selectItem itemLabel="Estado" itemValue="#{null}"
 					noSelectionOption="true" />
@@ -32,7 +32,16 @@
 				action="#{companiaBean.limpiarFiltros()}" update=":form:areaTrabajo"
 				styleClass="ui-button-secondary" />
 
+			<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
+				styleClass="ui-button-success"
+				action="#{companiaBean.exportarExcel}" ajax="false" />
+
 		</div>
+
+	</div>
+
+	<div
+		style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
 
 		<p:commandButton value="Nueva Compañia" icon="pi pi-plus"
 			action="#{adminBean.cambiarVista('FORM_COMPANIA')}"
@@ -43,6 +52,7 @@
 	</div>
 
 	<h:panelGroup rendered="#{not empty companiaBean.listaCompanias}">
+
 		<div
 			style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px;">
 
@@ -51,15 +61,13 @@
 				<p:card
 					style="border:1px solid #e2e8f0; border-radius:14px; box-shadow:none;">
 
-					<!-- HEADER -->
 					<f:facet name="title">
+
 						<div
 							style="display: flex; justify-content: space-between; align-items: center;">
 
 							<div>
-								<div style="font-weight: 600; font-size: 16px; color: #0f172a;">
-									#{comp.nombre}</div>
-
+								<div style="font-weight: 600; font-size: 16px; color: #0f172a;">#{comp.nombre}</div>
 								<div style="font-size: 12px; color: #94a3b8;">CIF:
 									#{comp.cif}</div>
 							</div>
@@ -72,61 +80,74 @@
 									actionListener="#{companiaBean.prepararEditarCompania(comp)}"
 									update=":form:areaTrabajo" />
 
-								<p:menuitem value="Añadir departamento" icon="pi pi-plus"
-									action="#{adminBean.cambiarVista('FORM_DEPTO')}"
-									actionListener="#{departamentoBean.prepararNuevoDepartamento(comp.id)}"
-									update=":form:areaTrabajo" />
-
-								<p:menuitem value="Ver departamentos" icon="pi pi-list"
-									action="#{adminBean.cambiarVista('LISTA_DEPTOS')}"
-									actionListener="#{departamentoBean.listarPorCompania(comp)}"
-									update=":form:areaTrabajo" />
-
 								<p:separator />
 
 								<p:menuitem value="Eliminar" icon="pi pi-trash"
-									action="#{companiaBean.eliminarCompania(comp)}"
-									update=":form:msgs :form:areaTrabajo" style="color:#ef4444;" />
+									actionListener="#{companiaBean.prepararBaja(comp)}"
+									update=":form:dlgEliminar"
+									oncomplete="PF('dlgEliminar').show()" style="color:#ef4444;" />
+
 							</p:menuButton>
 
 						</div>
+
+						<div style="margin-top: 12px;">
+
+							<h:panelGroup rendered="#{not empty comp.departamentos}">
+								<p:commandLink
+									action="#{adminBean.cambiarVista('LISTA_DEPTOS')}"
+									actionListener="#{departamentoBean.listarPorCompania(comp)}"
+									update=":form:areaTrabajo" process="@this"
+									style="text-decoration:none;">
+									<div
+										style="font-size: 12px; color: #64748b; margin-bottom: 8px; cursor: pointer;">
+										Departamentos (#{comp.departamentos.size()})</div>
+								</p:commandLink>
+							</h:panelGroup>
+
+							<h:panelGroup rendered="#{empty comp.departamentos}">
+								<p:commandLink action="#{adminBean.cambiarVista('FORM_DEPTO')}"
+									actionListener="#{departamentoBean.prepararNuevoDepartamento(comp.id)}"
+									update=":form:areaTrabajo" process="@this"
+									style="text-decoration:none;">
+
+									<h:outputText
+										value="Sin departamentos -  Crear Nuevo Departamento"
+										style="color:#64748b; font-size:12px; margin-bottom: 8px; cursor:pointer;" />
+								</p:commandLink>
+							</h:panelGroup>
+
+						</div>
+
 					</f:facet>
-
-
-					<div style="margin-top: 12px;">
-
-						<div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">
-							Departamentos (#{comp.departamentos.size()})</div>
-
-						<h:panelGroup rendered="#{not empty comp.departamentos}">
-
-							<div style="display: flex; flex-wrap: wrap; gap: 6px;">
-
-								<ui:repeat value="#{comp.departamentos}" var="depto">
-									<p:commandLink value="#{depto.nombre}"
-										action="#{departamentoBean.prepararEditarDepartamento(depto)}"
-										update=":form:areaTrabajo"
-										style="padding:4px 10px; border-radius:8px; font-size:12px; text-decoration:none;
-              							 background:#{depto.estado == 'ACTIVO' ? '#f1f5f9' : '#fee2e2'};
-               							color:#{depto.estado == 'ACTIVO' ? '#0f172a' : '#ef4444'};" />
-								</ui:repeat>
-
-							</div>
-
-						</h:panelGroup>
-
-						<h:outputText value="Sin departamentos"
-							rendered="#{empty comp.departamentos}"
-							style="color:#94a3b8; font-style:italic; font-size:12px;" />
-
-					</div>
 
 				</p:card>
 
 			</ui:repeat>
 
 		</div>
+
+
+
+		<p:dialog id="dlgEliminar" header="Confirmar eliminación"
+			widgetVar="dlgEliminar" modal="true" resizable="false">
+
+			<p:outputLabel value="¿Estás seguro de eliminar esta compañía?" />
+
+			<f:facet name="footer">
+				<p:commandButton value="Sí, eliminar"
+					action="#{companiaBean.dardeBaja(companiaBean.companiaADarDeBaja)}"
+					process="@this" update=":form:msgs :form:areaTrabajo"
+					oncomplete="PF('dlgEliminar').hide()" />
+
+				<p:commandButton value="Cancelar" onclick="PF('dlgEliminar').hide()"
+					type="button" />
+			</f:facet>
+
+		</p:dialog>
+
 	</h:panelGroup>
+	<!-- fin panelGroup "not empty" -->
 
 	<h:panelGroup rendered="#{empty companiaBean.listaCompanias}">
 		<div style="text-align: center; padding: 40px; color: #94a3b8;">

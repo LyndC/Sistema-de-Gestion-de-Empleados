@@ -54,7 +54,9 @@
 
 					<h:outputLabel value="DNI" />
 					<h:panelGroup>
-						<p:inputText id="dni" value="#{empleadoBean.nuevoEmpleado.dni}" />
+						<p:inputText id="dni" value="#{empleadoBean.nuevoEmpleado.dni}">
+							<f:validateBean />
+						</p:inputText>
 						<p:message for="dni" display="text" />
 					</h:panelGroup>
 
@@ -84,23 +86,22 @@
 						<p:message for="salario" display="text" />
 					</h:panelGroup>
 
-					<h:outputLabel value="Estado:" />
 
-					<h:panelGroup>
-						<h:outputText value="ACTIVO"
-							rendered="#{empty empleadoBean.nuevoEmpleado.id}"
-							style="font-weight:bold; color:green;" />
 
-						<p:selectOneMenu
-							rendered="#{not empty empleadoBean.nuevoEmpleado.id}"
-							value="#{empleadoBean.nuevoEmpleado.estado}">
-							<f:selectItems value="#{empleadoBean.estados}" />
-						</p:selectOneMenu>
-					</h:panelGroup>
+					<h:outputLabel value="Estado:" style="font-weight:bold" />
+
+					<p:selectOneMenu value="#{empleadoBean.nuevoEmpleado.estado}"
+						style="width:100%; ">
+						<f:selectItem itemLabel="Seleccione estado" itemValue="#{null}"
+							noSelectionOption="true" />
+						<f:selectItems value="#{empleadoBean.estados}" var="est"
+							itemLabel="#{est}" itemValue="#{est}" />
+					</p:selectOneMenu>
 
 					<h:outputLabel value="Compañía:" style="font-weight:bold" />
 					<h:panelGroup id="wrapperCompania">
-						<h:outputText value="#{empleadoBean.nuevoEmpleado.nombreCompania}"
+						<h:outputText
+							value="#{empleadoBean.nuevoEmpleado.departamento.compania.nombre}"
 							rendered="#{empleadoBean.editarEmpleado}"
 							style="font-size: 1.1rem; color: #555; font-weight: bold;" />
 
@@ -119,7 +120,10 @@
 					<h:outputLabel value="Departamento" />
 					<h:panelGroup id="wrapperDepartamento">
 						<p:selectOneMenu id="departamento"
-							value="#{empleadoBean.nuevoEmpleado.idDepartamento}">
+							value="#{empleadoBean.nuevoEmpleado.departamento.id}"
+							disabled="#{empleadoBean.editarEmpleado 
+        and empleadoBean.nuevoEmpleado.estado.name() == 'INACTIVO'}"
+							style="width:100%;">
 							<f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
 							<f:selectItems
 								value="#{empleadoBean.listaDepartamentosFormulario}" var="d"
@@ -131,11 +135,11 @@
 				<div style="text-align: right; margin-top: 25px;">
 					<p:commandButton
 						value="#{empleadoBean.editarEmpleado ? 'Actualizar Usuario' : 'Guardar Usuario'}"
-						action="#{empleadoBean.guardarEmpleado}"
-						process="panelFormulario"
-						
+						action="#{empleadoBean.guardarEmpleado}" process="panelFormulario"
 						update="@form :form:areaTrabajo :form:mensajes"
-						icon="#{empleadoBean.editarEmpleado ? 'pi pi-refresh' : 'pi pi-save'}" />
+						icon="#{empleadoBean.editarEmpleado ? 'pi pi-refresh' : 'pi pi-save'}"
+						disabled="#{empleadoBean.editarEmpleado 
+        and empleadoBean.nuevoEmpleado.estado.name() == 'INACTIVO'}" />
 				</div>
 			</p:outputPanel>
 		</h:panelGroup>

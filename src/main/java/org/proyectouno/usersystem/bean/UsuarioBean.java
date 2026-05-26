@@ -1,17 +1,13 @@
 package org.proyectouno.usersystem.bean;
 
 import java.io.Serializable;
-import java.time.LocalDate;
 import java.util.List;
 
-import org.proyectouno.usersystem.entity.Compania;
-import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Usuario;
 import org.proyectouno.usersystem.enums.Rol;
-import org.proyectouno.usersystem.service.CompaniaService;
-import org.proyectouno.usersystem.service.DepartamentoService;
 import org.proyectouno.usersystem.service.UsuarioService;
+import org.proyectouno.usersystem.util.UtilBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,7 +15,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.SessionScoped;
-import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 import lombok.Getter;
@@ -33,22 +28,28 @@ import lombok.Setter;
 @Setter
 public class UsuarioBean implements Serializable {
 
-	private final UsuarioService usuarioService;
-	private final PasswordEncoder passwordEncoder;
+	private static final long serialVersionUID = 1L;
+	private final  UsuarioService usuarioService;
+	private final  PasswordEncoder passwordEncoder;
+	private final  UtilBean utilBean;
 
-	private Usuario usuarioLogin;
-	private Empleado nuevoEmpleado;
-	private Usuario usuarioLogueado;
+	private  Usuario usuarioLogin;
+	private  Usuario usuarioLogueado;
 
 	@PostConstruct
 	public void init() {
-		usuarioLogin = new Usuario();
-		nuevoEmpleado = new Empleado();
-		nuevoEmpleado.setSalario(0.0);
-		nuevoEmpleado.setFechaAlta(LocalDate.now());
-	}
+		this.usuarioLogin = new Usuario();
 
-	public String login() { // para el login usaremos usuario(sólo necesitamos username y password)
+	}
+	
+	public Usuario getUsuarioLogin() {
+        if (this.usuarioLogin == null) {
+            this.usuarioLogin = new Usuario();
+        }
+        return usuarioLogin;
+    }
+
+	public String login() {
 		try {
 			java.util.Optional<Usuario> usuarioEncontrado = usuarioService.findByUsername(usuarioLogin.getUsername());
 			if (usuarioEncontrado.isPresent()) {
@@ -63,55 +64,41 @@ public class UsuarioBean implements Serializable {
 							.getCurrentInstance().getExternalContext().getSession(true);
 					session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
 
-					
-						this.usuarioLogueado = u;
-						
-					
+					this.usuarioLogueado = u;
 
 					return (u.getRol() == Rol.ADMIN) ? "adminPanel?faces-redirect=true" : "index?faces-redirect=true";
 
 				} else {
-					FacesContext.getCurrentInstance().addMessage(null,
-							new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Contraseña Incorrecta: "));
+					utilBean.addError("Error", "Contraseña Incorrecta: ");
 					return null;
 				}
 
 			}
 
 			else {
-				FacesContext.getCurrentInstance().addMessage(null,
-						new FacesMessage(FacesMessage.SEVERITY_WARN, "Error", "El usuario no existe: "));
+				utilBean.addWarn("Error", "El usuario no existe: ");
 				return null;
 
 			}
 		} catch (Exception e) {
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_FATAL, "Error Técnico", "Fallo de la conexión"));
+			utilBean.addError("Error Técnico", e.getMessage());
 		}
 		return null;
 	}
 
-	// si es admin podrá gestionar todo
+	// si es admin podrá gestionar
 	public boolean isAdmin() {
 		return usuarioLogueado != null && usuarioLogueado.getRol() == Rol.ADMIN;
 	}
 
-	// si es user, sólo verá su info
+	// si es user
 	public boolean isSoloLectura() {
 		return usuarioLogueado != null && Rol.USER.equals(usuarioLogueado.getRol());
 	}
-	//casteamos para poder ver los datos completos de emp
-	public Empleado getEmpleadoLogueado() {
-		if(usuarioLogueado instanceof Empleado) {
-			return(Empleado) usuarioLogueado;
-		}
-		return null;
-	}
 
+	
 	public String logout() {
-		// destruimos la sesión en el servidor
 		FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
-
 		return "login?faces-redirect=true";
 	}
 }

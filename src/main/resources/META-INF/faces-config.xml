@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faces-config xmlns="https://jakarta.ee/xml/ns/jakartaee"
+              version="4.0">
+    <application>
+        <default-validators>
+            <validator-id>jakarta.faces.Bean</validator-id>
+        </default-validators>
+    </application>
+</faces-config>

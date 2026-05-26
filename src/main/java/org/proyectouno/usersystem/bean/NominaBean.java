@@ -8,10 +8,9 @@ import org.proyectouno.usersystem.dto.NominaDTO;
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.service.EmpleadoService;
 import org.proyectouno.usersystem.service.NominaService;
+import org.proyectouno.usersystem.util.UtilBean;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import lombok.Getter;
@@ -25,8 +24,10 @@ import lombok.Setter;
 @RequiredArgsConstructor
 public class NominaBean implements Serializable {
 
+	private static final long serialVersionUID = 1L;
 	private final NominaService nominaService;
 	private final EmpleadoService empleadoService;
+	private final UtilBean utilBean;
 
 	private List<NominaDTO> listaNominas;
 	private List<EmpleadoDTO> listaEmpleados;
@@ -39,15 +40,13 @@ public class NominaBean implements Serializable {
 
 	@PostConstruct
 	public void init() {
-
-		nominaSeleccionada = new NominaDTO();
-		cargarDatos();
+		this.cargarDatos();
 	}
 
 	public void cargarDatos() {
 
-		this.listaNominas = (filtroEmpleadoId == null) ? 
-				nominaService.listarTodos() : nominaService.listasNominasByEmpleado(filtroEmpleadoId);
+		this.listaNominas = (filtroEmpleadoId == null) ? nominaService.listarTodos()
+				: nominaService.listasNominasByEmpleado(filtroEmpleadoId);
 		this.listaEmpleados = empleadoService.listarTodos();
 	}
 
@@ -55,12 +54,12 @@ public class NominaBean implements Serializable {
 		try {
 
 			nominaService.guardarDTO(nominaSeleccionada);
-			cargarDatos();
+			this.cargarDatos();
 
 			nominaSeleccionada = new NominaDTO();
-			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito", "Nómina guardada correctamente");
+			utilBean.addInfo("Éxito", "Nómina guardada correctamente");
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
+			utilBean.addError("Error", e.getMessage());
 		}
 	}
 
@@ -73,11 +72,7 @@ public class NominaBean implements Serializable {
 		filtroMes = null;
 		filtroAnio = null;
 
-		cargarDatos();
+		this.cargarDatos();
 	}
 
-	// método para evitar escribir tanto FacesContext
-	private void addMensaje(FacesMessage.Severity severity, String resumen, String detalle) {
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(severity, resumen, detalle));
-	}
 }

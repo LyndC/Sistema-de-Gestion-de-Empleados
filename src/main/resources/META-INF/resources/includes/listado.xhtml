@@ -5,67 +5,112 @@
 	<div class="card-container">
 
 
-		<div
-			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px">
-			<h3 style="margin: 0">Lista de Empleados</h3>
+		<div style="margin-bottom: 20px;">
+			<h3 style="margin: 0 0 16px 0; color: #0f172a;">Lista de
+				Empleados</h3>
+
 			<h:panelGroup id="seccionFiltros">
-			<div
-				style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-				
-				<p:inputText value="#{empleadoBean.filtroNombre}"
-					placeholder="Nombre" style="width:200px;" />
-				<p:inputText value="#{empleadoBean.filtroApellidos}"
-					placeholder="Apellidos" style="width:200px;" />
 
-				<p:inputText value="#{empleadoBean.filtroDni}" placeholder="DNI"
-					style="width:160px;" />
 
-				<p:selectOneMenu value="#{empleadoBean.filtroEstado}"
-					style="width:160px;">
-					<f:selectItem itemLabel="Estado" itemValue="#{null}"
-						noSelectionOption="true" />
-					<f:selectItems value="#{empleadoBean.estados}" var="est"
-						itemLabel="#{est}" itemValue="#{est}" />
-				</p:selectOneMenu>
+				<div
+					style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px;">
 
-				<p:commandButton value="Buscar" icon="pi pi-search"
-					action="#{empleadoBean.aplicarFiltros()}" process="@form"
-					update="usuariosDT :form:msgs" styleClass="ui-button-primary" />
+					<p:inputText value="#{empleadoBean.filtro.nombre}"
+						placeholder="Nombre" style="width:100%;" />
 
-				<p:commandButton value="Limpiar" icon="pi pi-times"
-					action="#{empleadoBean.limpiarFiltros()}"
-					update=":form:areaTrabajo" styleClass="ui-button-secondary" />
+					<p:inputText value="#{empleadoBean.filtro.apellidos}"
+						placeholder="Apellidos" style="width:100%;" />
 
-			</div>
+					<p:inputText value="#{empleadoBean.filtro.dni}" placeholder="DNI"
+						style="width:100%;" />
+
+					<p:selectOneMenu value="#{empleadoBean.filtro.estado}"
+						style="width:100%;">
+						<f:selectItem itemLabel="Estado" itemValue="#{null}"
+							noSelectionOption="true" />
+						<f:selectItems value="#{empleadoBean.estados}" var="est"
+							itemLabel="#{est}" itemValue="#{est}" />
+					</p:selectOneMenu>
+
+					<p:selectOneMenu value="#{empleadoBean.filtro.companiaId}"
+						style="width:100%;">
+						<p:ajax listener="#{empleadoBean.actualizarDepartamentosFiltro}"
+							update="filtroDepto" />
+						<f:selectItem itemLabel="Compañía" itemValue="#{null}" />
+						<f:selectItems value="#{empleadoBean.listaCompanias}" var="c"
+							itemLabel="#{c.nombre}" itemValue="#{c.id}" />
+					</p:selectOneMenu>
+
+					<p:selectOneMenu id="filtroDepto"
+						value="#{empleadoBean.filtro.deptoId}" style="width:100%;">
+						<f:selectItem itemLabel="Departamento" itemValue="#{null}" />
+						<f:selectItems value="#{empleadoBean.listaDepartamentosFiltro}"
+							var="d" itemLabel="#{d.nombre}" itemValue="#{d.id}" />
+					</p:selectOneMenu>
+
+					<p:datePicker value="#{empleadoBean.filtro.fechaDesde}"
+						placeholder="Alta desde" pattern="dd/MM/yyyy" style="width:100%;"
+						inputStyle="width:100%;" />
+
+					<p:datePicker value="#{empleadoBean.filtro.fechaHasta}"
+						placeholder="Alta hasta" pattern="dd/MM/yyyy" style="width:100%;"
+						inputStyle="width:100%;" />
+
+				</div>
+
+
+				<div style="display: flex; gap: 10px; margin-top: 4px;">
+
+					<p:commandButton value="Buscar" icon="pi pi-search"
+						action="#{empleadoBean.aplicarFiltros()}" process="@form"
+						update="usuariosDT :form:msgs" styleClass="ui-button-primary" />
+
+					<p:commandButton value="Limpiar" icon="pi pi-times"
+						action="#{empleadoBean.limpiarFiltros()}"
+						update=":form:areaTrabajo" styleClass="ui-button-secondary" />
+
+					<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
+						styleClass="ui-button-success"
+						action="#{empleadoBean.exportarExcel}" ajax="false" />
+
+				</div>
+
 			</h:panelGroup>
+
+		</div>
+		<div
+			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
+
 			<p:commandButton value="Nuevo Empleado" icon="pi pi-plus"
-                 rendered="#{usuarioBean.admin}"
-                 action="#{empleadoBean.prepararNuevoEmpleado}" 
-                 process="@this"
-                 update=":form:areaTrabajo"
-                 resetValues="true" />
-</div>
+				rendered="#{usuarioBean.admin}"
+				action="#{empleadoBean.prepararNuevoEmpleado}" process="@this"
+				update=":form:areaTrabajo" resetValues="true"
+				styleClass="ui-button-outlined" />
+
+		</div>
 		<p:dataTable id="usuariosDT" var="user"
-			value="#{empleadoBean.listaEmpleados}" paginator="true" rows="10">
+			value="#{empleadoBean.listaEmpleados}" paginator="true" rows="10"
+			paginatorPosition="bottom">
 			<p:column headerText="Nombre">#{user.nombre}</p:column>
 			<p:column headerText="Apellidos">#{user.apellidos}</p:column>
 			<p:column headerText="Dni">#{user.dni}</p:column>
 			<p:column headerText="Compania">
-				<h:outputText value="#{user.nombreCompania}"
-					rendered="#{not empty user.nombreCompania}" />
+				<h:outputText value="#{user.departamento.compania.nombre}"
+					rendered="#{not empty user.departamento.compania.nombre}" />
 
-				<h:outputText value="S/C" rendered="#{empty user.nombreCompania}"
+				<h:outputText value="S/C"
+					rendered="#{empty user.departamento.compania.nombre}"
 					style="color:red" />
 			</p:column>
 			<p:column headerText="Departamento">
-				<h:outputText value="#{user.nombreDepartamento}"
-					rendered="#{not empty user.nombreDepartamento}" />
+				<h:outputText value="#{user.departamento.nombre}"
+					rendered="#{not empty user.departamento.nombre}" />
 
 				<h:outputText value="S/C"
-					rendered="#{empty user.nombreDepartamento}" style="color:red" />
+					rendered="#{empty user.departamento.nombre}" style="color:red" />
 
 			</p:column>
-			
+
 			<p:column headerText="Estado" style="text-align: center;">
 				<h:outputText value="#{user.estado}"
 					styleClass="customer-badge status-#{user.estado.toString().toLowerCase()}"
@@ -76,7 +121,7 @@
 				<div style="display: flex; gap: 5px; justify-content: center;">
 					<p:menuButton icon="pi pi-ellipsis-h">
 						<p:menuitem value="Editar" icon="pi pi-pencil"
-							rendered="#{usuarioBean.isAdmin()}"
+							rendered="#{usuarioBean.isAdmin() and user.estado eq 'ACTIVO'}"
 							action="#{empleadoBean.prepararEditarEmpleado(user)}"
 							update="@form" />
 
@@ -88,13 +133,24 @@
 						<p:separator />
 
 						<p:menuitem value="Dar de Baja" icon="pi pi-trash"
-							rendered="#{usuarioBean.isAdmin()}"
+							rendered="#{usuarioBean.isAdmin()and user.estado eq 'ACTIVO'}"
 							action="#{empleadoBean.cambiarEstado(user, 'INACTIVO')}"
 							update="@form" style="color: red;" />
 					</p:menuButton>
+
+
 				</div>
 			</p:column>
+
 		</p:dataTable>
+		<p:growl id="mensajes" showDetail="true"
+			skipDetailIfEqualsSummary="true" />
+
+		<!-- El botón que ejecuta la acción de baja manual scheduler -->
+		<p:commandButton value="Dar de Baja Empleados"
+			action="#{empleadoBean.ejecutarBajaManual()}" update="mensajes"
+			icon="pi pi-user-minus" styleClass="ui-button-danger"
+			onclick="return confirm('¿Estás seguro de procesar las bajas?');" />
 	</div>
-	
+
 </ui:composition>

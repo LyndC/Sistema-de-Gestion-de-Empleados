@@ -1,24 +1,26 @@
 package org.proyectouno.usersystem.bean;
 
+import java.io.IOException;
 import java.io.Serializable;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.proyectouno.usersystem.dto.CompaniaDTO;
 import org.proyectouno.usersystem.dto.DepartamentoDTO;
 import org.proyectouno.usersystem.dto.EmpleadoDTO;
-import org.proyectouno.usersystem.enums.Estado;
-import org.proyectouno.usersystem.enums.Rol;
+import org.proyectouno.usersystem.enums.EstadoUsuario;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.filter.EmpleadoFilter;
 import org.proyectouno.usersystem.repository.EmpleadoRepository;
 import org.proyectouno.usersystem.service.CompaniaService;
 import org.proyectouno.usersystem.service.DepartamentoService;
 import org.proyectouno.usersystem.service.EmpleadoService;
+import org.proyectouno.usersystem.util.UtilBean;
+import org.proyectouno.usersystem.util.UtilDescarga;
+import org.proyectouno.usersystem.util.UtilExcel;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import lombok.Getter;
@@ -31,180 +33,179 @@ import lombok.Setter;
 @Setter
 @RequiredArgsConstructor
 public class EmpleadoBean implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 	private final EmpleadoService empleadoService;
 	private final CompaniaService companiaService;
 	private final DepartamentoService departamentoService;
 	private final AdminBean adminBean;
 	private final EmpleadoRepository empleadoRepository;
+	private final UtilBean utilBean;
+	private EmpleadoFilter filtro = new EmpleadoFilter();
 
 	private List<EmpleadoDTO> listaEmpleados;
 	private List<CompaniaDTO> listaCompanias;
 	private List<DepartamentoDTO> listaDepartamentosFormulario;
 	private List<DepartamentoDTO> listaDepartamentosFiltro;
+	private List<EmpleadoDTO> listaEmpleadosPorDepto;
 
 	// atributos formulario
 	private EmpleadoDTO nuevoEmpleado;
-	private EmpleadoDTO empleadoSeleccionado;
+	private EmpleadoDTO empleadoSeleccionado; // sólo para leer datos
 	private boolean editarEmpleado;
 
 	private Long companiaIdFormulario;
-
-	// filtros vista
-	private String filtroNombre;
-	private String filtroApellidos;
-	private String filtroDni;
-	private Estado filtroEstado;
-	private Long filtroCompaniaId;
-	private Long filtroDeptoId;
+	private DepartamentoDTO departamentoSeleccionado;
 
 	private String vistaActual = "LISTADO";
 
 	@PostConstruct
 	public void init() {
-		nuevoEmpleado = new EmpleadoDTO();
-		nuevoEmpleado.setEstado(Estado.ACTIVO);
-		 this.listaEmpleados = empleadoService.listarTodos();
-		//cargarDatos();
+		this.cargarDatos();
 	}
 
 	public void cargarDatos() {
-		this.listaEmpleados = empleadoService.buscarConFiltros(filtroNombre, filtroApellidos, filtroDni, filtroEstado, companiaIdFormulario, companiaIdFormulario);
-		this.listaCompanias = companiaService.listarTodos(); 
-		
+		this.listaEmpleados = empleadoService.buscarConFiltros(filtro);
+		this.listaCompanias = companiaService.listarActivas();
+
 	}
 
 	// método para crear nuevo empleado o editar empleado
 	public void guardarEmpleado() {
-		try { 
-			if(this.editarEmpleado) {
-				nuevoEmpleado.setIdCompania(companiaIdFormulario);
+		try {
+			if (companiaIdFormulario != null) {
+				CompaniaDTO companiaSeleccionada = companiaService.buscarPorId(companiaIdFormulario);
+				nuevoEmpleado.setCompania(companiaSeleccionada);
 			}
-			
 			if (nuevoEmpleado.getId() == null) {
-				nuevoEmpleado.setRol(Rol.USER);
 				empleadoService.guardarDTO(nuevoEmpleado);
-			} 
+			}
+
 			else {
 				empleadoService.actualizar(nuevoEmpleado.getId(), nuevoEmpleado);
 			}
-			this.empleadoRepository.flush();
-			
-			//cargarDatos();
+			this.empleadoRepository.flush();// forzamos a guardar los cambios en la BD inmediat.
+
+			this.cargarDatos();
 			this.limpiarFormulario();
-			
-			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito", "Empleado guardado correctamente.");
+
+			utilBean.addInfo("Éxito", "Empleado guardado correctamente.");
 			this.adminBean.cambiarVista("LISTADO");
 
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error",
-					"No se pudo guardar el empleado: " + e.getLocalizedMessage());
-		} catch(Exception e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error de Base de Datos",
-	                "El teléfono o usuario ya se encuentra registrado en el sistema.");
+			utilBean.addError("Error", "No se pudo guardar el empleado: " + e.getLocalizedMessage());
+		} catch (Exception e) {
+			utilBean.addError("Error de Base de Datos",
+					"El teléfono o usuario ya se encuentra registrado en el sistema.");
 		}
 		System.out.println("ENTRA EN GUARDAR EMPLEADO");
-		
+
 	}
 
-	public void cambiarEstado(EmpleadoDTO empleado, Estado nuevoEstado) {
+	public void cambiarEstado(EmpleadoDTO empleado, EstadoUsuario nuevoEstado) {
 		if ("Admin".equalsIgnoreCase(empleado.getUsername())) {
-			empleado.setEstado(Estado.ACTIVO);
-			addMensaje(FacesMessage.SEVERITY_WARN, "Acción denegada", "El administrador no puede ser desactivado.");
+			empleado.setEstado(EstadoUsuario.ACTIVO);
+			utilBean.addError("Acción denegada", "El administrador no puede ser desactivado.");
 			return;
 		}
 		empleado.setEstado(nuevoEstado);
 		try {
 			empleadoService.actualizar(empleado.getId(), empleado);
-			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito", "El empleado ahora está: " + nuevoEstado.name());
-			cargarDatos();
+			utilBean.addInfo("Éxito", "El empleado ahora está: " + nuevoEstado.name());
+			this.cargarDatos();
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo cambiar el estado.");
+			utilBean.addError("Error", "No se pudo cambiar el estado.");
 		}
 	}
 
 	// baja lógica
 	public void darDeBaja(EmpleadoDTO empleado) {
 		if ("Admin".equalsIgnoreCase(empleado.getUsername())) {
-			addMensaje(FacesMessage.SEVERITY_WARN, "Acción denegada", "El administrador no puede darse de baja.");
+			utilBean.addError("Acción Denegada", "El Administrador no puede darse de baja");
 			return;
 		}
 		try {
-			empleadoService.eliminar(empleado.getId());
-			cargarDatos();
-			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito", "Empleado dado de baja.");
+			empleado.setFechaBaja(LocalDateTime.now());
+			empleado.setEstado(EstadoUsuario.INACTIVO);
+			empleadoService.actualizar(empleado.getId(), empleado);
+			this.cargarDatos();
+			utilBean.addInfo("Éxito", "Empleado dado de baja.");
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error",
-					"No se pudo dar de baja al empleado: " + e.getLocalizedMessage());
+			utilBean.addError("Error", "No se pudo dar de baja al empleado: " + e.getLocalizedMessage());
 		}
 	}
 
 	public void prepararNuevoEmpleado() {
 		this.nuevoEmpleado = new EmpleadoDTO();
-		this.nuevoEmpleado.setFechaAlta(LocalDate.now());
-		this.nuevoEmpleado.setEstado(Estado.ACTIVO);
 		this.companiaIdFormulario = null;// estado inicial para poder seleccionar compania
 		this.listaDepartamentosFormulario = new ArrayList<>();
 		this.editarEmpleado = false;
-		this.listaCompanias = companiaService.listarTodos();
-		this.adminBean.cambiarVista("FORM_EMPLEADO"); 
+		this.listaCompanias = companiaService.listarActivas();
+		this.adminBean.cambiarVista("FORM_EMPLEADO");
 	}
 
 	public void prepararEditarEmpleado(EmpleadoDTO empleado) {
 		this.nuevoEmpleado = empleado;
 		this.editarEmpleado = true;
-		this.listaCompanias = companiaService.listarTodos();
-		this.companiaIdFormulario = empleado.getIdCompania();
+		this.listaCompanias = companiaService.listarActivas();
+		this.companiaIdFormulario = empleado.getCompania().getId();
 		actualizarDepartamentosFormulario();
 		this.adminBean.cambiarVista("FORM_EMPLEADO");
 		System.out.println("editando empleado");
-		
+
 	}
 
 	public void prepararVisualizarEmpleado(EmpleadoDTO empleado) {
 		this.empleadoSeleccionado = empleado;
 		this.adminBean.cambiarVista("VER_EMPLEADO");
 		System.out.println("Visualizando empleado");
-		
+
 	}
 
 	public void aplicarFiltros() {
-		this.listaEmpleados = empleadoService.buscarConFiltros(filtroNombre, filtroApellidos, filtroDni, filtroEstado,
-				filtroCompaniaId, filtroDeptoId);
+		this.listaEmpleados = empleadoService.buscarConFiltros(filtro);
 	}
-	//para filtrar
+
+	// para filtrar
 	public void actualizarDepartamentosFiltro() {
-		this.filtroDeptoId = null;
-		if (filtroCompaniaId != null) {
-			this.listaDepartamentosFiltro = departamentoService.buscarPorCompaniaId(this.companiaIdFormulario);
+		this.filtro.setDeptoId(null);
+		if (filtro.getCompaniaId() != null) {
+			this.listaDepartamentosFiltro = departamentoService.listarPorCompania(this.filtro.getCompaniaId());
 		} else {
 			this.listaDepartamentosFiltro = new ArrayList<>();
 		}
 	}
 
 	public void limpiarFiltros() {
-		filtroNombre = null;
-		filtroApellidos = null;
-		filtroDni = null;
-		filtroEstado = null;
-		filtroCompaniaId = null;
-		filtroDeptoId = null;
+		this.filtro = new EmpleadoFilter();
 		listaDepartamentosFiltro = new ArrayList<>();
 		cargarDatos();
 	}
-	//metodo para crear o editar empleado
+
+	// metodo actualizar deptos, al seleccionar compañia
 	public void actualizarDepartamentosFormulario() {
-		if(!this.editarEmpleado) {
-		nuevoEmpleado.setIdDepartamento(null);
+		if (!this.editarEmpleado) {
+			this.nuevoEmpleado.setDepartamento(new DepartamentoDTO());
 		}
 		if (companiaIdFormulario != null) {
-			this.listaDepartamentosFormulario = departamentoService.buscarPorCompaniaId(companiaIdFormulario);
+			this.listaDepartamentosFormulario = departamentoService.listarPorCompania(companiaIdFormulario);
 		} else {
 			this.listaDepartamentosFormulario = new ArrayList<>();
 		}
 	}
 
-	public Estado[] getEstados() {
-		return Estado.values();
+	public void verEmpleadosDeDepto(DepartamentoDTO depto) {
+		this.departamentoSeleccionado = depto;
+		this.listaEmpleadosPorDepto = empleadoService.listarPorDepartamento(depto.getId());
+		System.out.println(" dEPTO iD" + depto.getId());
+		System.out.println("Depto Nombre: " + depto.getNombre());
+		System.out.println("Empleados por Depto: " + listaEmpleadosPorDepto.size());
+		listaEmpleadosPorDepto.forEach(e -> System.out.println("  -> " + e.getNombre()));
+		adminBean.cambiarVista("LISTA_EMPLEADOS_DEPTO");
+	}
+
+	public EstadoUsuario[] getEstados() {
+		return EstadoUsuario.values();
 	}
 
 	private void limpiarFormulario() {
@@ -213,8 +214,25 @@ public class EmpleadoBean implements Serializable {
 		this.listaDepartamentosFormulario = new ArrayList<>();
 	}
 
-	// método para evitar escribir tanto FacesContext
-	private void addMensaje(FacesMessage.Severity severity, String resumen, String detalle) {
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(severity, resumen, detalle));
+	public void ejecutarBajaManual() {
+		try {
+			int total = empleadoService.darBajaEmpleadosActivos();
+			utilBean.addInfo("Éxito", "Se dieron de baja: " + total + " empleados.");
+			this.cargarDatos();
+		} catch (BusinessException e) {
+			utilBean.addError("Error", "No se pudo procesar la baja.");
+		}
 	}
+
+	public void exportarExcel() {
+		try {
+			byte[] bytes = UtilExcel.generarInformeEmpleados(this.listaEmpleados);
+			UtilDescarga.descargarExcel(bytes, "informe_empleados.xlsx");
+		} catch (BusinessException e) {
+			utilBean.addError("Error al exportar el Excel", e.getMessage());
+		} catch (IOException e) {
+			utilBean.addError("Error", "Error al escribir el archivo");
+		}
+	}
+
 }

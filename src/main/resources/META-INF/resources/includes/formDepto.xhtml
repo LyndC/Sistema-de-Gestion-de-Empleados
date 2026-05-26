@@ -9,7 +9,7 @@
 				Departamento'}</h3>
 
 			<p:commandButton icon="pi pi-times"
-				action="#{adminBean.cambiarVista('LISTADO')}"
+				action="#{adminBean.cambiarVista('LISTA_DEPTOS')}"
 				update=":form:areaTrabajo" immediate="true" process="@this" />
 		</div>
 
@@ -33,11 +33,11 @@
 		<div style="margin-top: 20px; text-align: right;">
 			
 
-			<p:commandButton value="Guardar" 
+			<p:commandButton value="Guardar"
                  icon="pi pi-save"
-                 action="#{departamentoBean.guardarDepartamento()}" 
+                 action="#{departamentoBean.guardarDepartamento}"
                  process="@form"
-                 update=":form:areaTrabajo :form:msgs"
+                 update="@form :form:areaTrabajo :form:msgs"
                  rendered="#{usuarioBean.admin}" />
 		</div>
 	</div>

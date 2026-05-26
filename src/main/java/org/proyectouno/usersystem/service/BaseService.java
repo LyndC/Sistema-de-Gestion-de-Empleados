@@ -3,47 +3,49 @@ package org.proyectouno.usersystem.service;
 import java.util.List;
 
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.mapper.BaseMapper;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-public abstract class BaseService<T, DTO, ID> {
+public abstract class BaseService<T, D, ID> {
+
 	protected abstract JpaRepository<T, ID> getRepository();
 
-	protected abstract DTO toDTO(T entity);
-
-	protected abstract T toEntity(DTO dto);
+	protected abstract BaseMapper<T, D> getMapper();
 
 	protected abstract String getNombreEntidad();
 
-	protected abstract void datosActualizados(T entidadExistente, DTO dto);
+	protected abstract void datosActualizados(T entidadExistente, D dto);
 
 	protected abstract void bajaLogica(T entidad);
+	
+	protected abstract boolean esInactiva(T entidad);
 
-	protected void antesDeGuardar(T entity, DTO dto) {
+	protected void antesDeGuardar(T entity, D dto) {
 
 	}
 
-	public DTO buscarPorId(ID id) {
-		return getRepository().findById(id).map(this::toDTO)
+	public D buscarPorId(ID id) {
+		return getRepository().findById(id).map(getMapper()::toDTO)
 				.orElseThrow(() -> new BusinessException(getNombreEntidad() + " no encontrado."));
 	}
 
-	public List<DTO> listarTodos() {
-		return getRepository().findAll().stream().map(this::toDTO).toList();
+	public List<D> listarTodos() {
+		return getRepository().findAll().stream().map(getMapper()::toDTO).toList();
 	}
 
 	@Transactional
-	public void guardarDTO(DTO dto) {
-		guardar(toEntity(dto));
+	public D guardarDTO(D dto) {
+		T entidad = getMapper().toEntity(dto);
+		antesDeGuardar(entidad, dto);
+		
+		T entidadGuardada= getRepository().save(entidad);
+		return getMapper().toDTO(entidadGuardada);
 	}
 
+	
 	@Transactional
-	public void guardar(T entity) {
-		getRepository().save(entity);
-	}
-
-	@Transactional
-	public void actualizar(ID id, DTO dto) {
+	public void actualizar(ID id, D dto) {
 		T existente = getRepository().findById(id)
 				.orElseThrow(() -> new BusinessException(getNombreEntidad() + " no encontrado."));
 		datosActualizados(existente, dto);
@@ -54,10 +56,15 @@ public abstract class BaseService<T, DTO, ID> {
 	public void eliminar(ID id) {
 		T entidad = getRepository().findById(id)
 				.orElseThrow(() -> new BusinessException(getNombreEntidad() + "No existe."));
+		if (esInactiva(entidad)) { 
+	        throw new BusinessException(getNombreEntidad() + " ya está dado de baja.");
+	    }
 		bajaLogica(entidad);
-
+		
 		getRepository().save(entidad);
 
 	}
+	
+	
 
 }

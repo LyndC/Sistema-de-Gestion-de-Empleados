@@ -10,7 +10,7 @@ import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Usuario;
-import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.EstadoUsuario;
 import org.proyectouno.usersystem.enums.Rol;
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.service.CompaniaService;
@@ -35,24 +35,15 @@ import lombok.Setter;
 @RequiredArgsConstructor
 public class AdminBean implements Serializable {
 
-    //usamos todos los services
+   	private static final long serialVersionUID = 1L;
+	//usamos todos los services
     private final UsuarioService usuarioService;
     private final DepartamentoService departamentoService;
     private final CompaniaService companiaService;
     private final EmpleadoService empleadoService;
     private final NominaService nominaService;
 
-    //listas para la vista
-    private List<EmpleadoDTO> listaEmpleados;
-    private List<DepartamentoDTO> listaDepartamentos;
-    private List<CompaniaDTO> listaCompanias;
-
-    // formularios
-    private Empleado nuevoEmpleado;
-    private Departamento deptoSeleccionado;
-    private Compania companiaSeleccionada;
-
-    //estadísticas
+   //estadísticas
     private long totalDepartamentos;
     private long totalEmpleados;
     private long totalCompanias;
@@ -62,26 +53,16 @@ public class AdminBean implements Serializable {
     @PostConstruct
     public void init() {
         try {
-            cargarDatos();
-
-            
-            nuevoEmpleado = new Empleado();
-            deptoSeleccionado = new Departamento();
-            companiaSeleccionada = new Compania();
-
+           this.cargarDatos();
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public void cargarDatos() {
-        this.listaEmpleados = empleadoService.listarTodos();
-        this.listaDepartamentos = departamentoService.listarTodos();
-        this.listaCompanias = companiaService.listarTodos();
-
-        this.totalEmpleados = listaEmpleados != null ? listaEmpleados.size() : 0;
-        this.totalDepartamentos = listaDepartamentos != null ? listaDepartamentos.size() : 0;
-        this.totalCompanias = listaCompanias != null ? listaCompanias.size() : 0;
+        this.totalEmpleados = empleadoService.listarTodos().size();
+        this.totalDepartamentos = departamentoService.listarTodos().size();
+        this.totalCompanias = companiaService.listarActivas().size() ;
     }
 
     public String getRutaCompleta() {
@@ -104,6 +85,8 @@ public class AdminBean implements Serializable {
                 return "includes/verUsuario.xhtml";
             case "LISTA_DEPTOS":
                 return "includes/listaDepartamentos.xhtml";
+            case "LISTA_EMPLEADOS_DEPTO":
+            	return "includes/listaEmpleadosPorDepto.xhtml";
             default:
                 return "includes/inicio.xhtml";
         }
@@ -114,7 +97,7 @@ public class AdminBean implements Serializable {
         this.cargarDatos();
     }
 
-    public Estado[] getEstados() {
-        return Estado.values();
+    public EstadoUsuario[] getEstados() {
+        return EstadoUsuario.values();
     }
 }

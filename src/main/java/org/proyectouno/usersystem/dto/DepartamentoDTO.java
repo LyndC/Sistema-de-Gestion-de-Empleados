@@ -1,6 +1,6 @@
 package org.proyectouno.usersystem.dto;
 
-import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.EstadoDepartamento;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -12,20 +12,18 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class DepartamentoDTO {
-	//atributos Depto
-	private Long id;
+public class DepartamentoDTO extends BaseDTO {
+
+	private static final long serialVersionUID = 1L;
+	// atributos Depto
 	@NotBlank(message = "Nombre obligatorio")
 	private String nombre;
-	private Estado estado;
-	
-	
-	//relaciones con compania
-	private Long companiaId;
-	private String companiaNombre;
-	
-	
-	//para conteo de empleados y mostrar en la vista
+	private EstadoDepartamento estado = EstadoDepartamento.ACTIVO;
+
+	private CompaniaDTO compania;
+
+	// conteo de empleados y mostrar en la vista
 	private int totalEmpleados;
 	
+
 }

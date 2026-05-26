@@ -1,5 +1,6 @@
 package org.proyectouno.usersystem.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,13 +8,16 @@ import org.proyectouno.usersystem.dto.CompaniaDTO;
 import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
-import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.EstadoCompania;
+import org.proyectouno.usersystem.enums.EstadoDepartamento;
+import org.proyectouno.usersystem.enums.EstadoUsuario;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.filter.CompaniaFilter;
+import org.proyectouno.usersystem.mapper.BaseMapper;
 import org.proyectouno.usersystem.mapper.CompaniaMapper;
 import org.proyectouno.usersystem.repository.CompaniaRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,13 +34,8 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 	}
 
 	@Override
-	protected CompaniaDTO toDTO(Compania entity) {
-		return companiaMapper.toDTO(entity);
-	}
-
-	@Override
-	protected Compania toEntity(CompaniaDTO dto) {
-		return companiaMapper.toEntity(dto);
+	protected BaseMapper<Compania, CompaniaDTO> getMapper() {
+		return companiaMapper;
 	}
 
 	@Override
@@ -44,55 +43,43 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 		return "Compañia";
 	}
 
-
 	@Override
-	@Transactional
 	protected void antesDeGuardar(Compania entidad, CompaniaDTO dto) {
-		companiaRepository.findByCif(dto.getCif())
-        .ifPresent(c -> {
-            if (dto.getId() == null || !c.getId().equals(dto.getId())) {
-                throw new BusinessException("El CIF " + dto.getCif() + " ya está registrado.");
-            }
-        });
+		companiaRepository.findByCif(dto.getCif()).ifPresent(c -> {
+			if (dto.getId() == null || !c.getId().equals(dto.getId())) {
+				throw new BusinessException("El CIF " + dto.getCif() + " ya está registrado.");
+			}
+		});
 
-    if (entidad.getEstado() == null) {
-        entidad.setEstado(Estado.ACTIVO);
-    }
-		
 	}
 
 	@Override
-	@Transactional
 	public void datosActualizados(Compania entidad, CompaniaDTO dto) {
 
 		entidad.setNombre(dto.getNombre());
 		entidad.setCif(dto.getCif());
 		entidad.setEstado(dto.getEstado());
 
-		// cambiamos el estado en cascada a los deptos y emp de la compania
-		for (Departamento d : entidad.getDepartamentos()) {
-			d.setEstado(dto.getEstado());
+	}
 
+	@Override
+	public void bajaLogica(Compania compania) {
+
+		compania.setEstado(EstadoCompania.BAJA);
+
+		for (Departamento d : compania.getDepartamentos()) {
+			d.setEstado(EstadoDepartamento.INACTIVO);
 			for (Empleado e : d.getEmpleados()) {
-				e.setEstado(dto.getEstado());
+				e.setEstado(EstadoUsuario.INACTIVO);
+				e.setFechaBaja(LocalDateTime.now());
 			}
 		}
 
 	}
 
 	@Override
-	@Transactional
-	public void bajaLogica(Compania compania) {
-
-		compania.setEstado(Estado.BAJA_DEFINITIVA);
-
-		for (Departamento d : compania.getDepartamentos()) {
-			d.setEstado(Estado.BAJA_DEFINITIVA);
-			for (Empleado e : d.getEmpleados()) {
-				e.setEstado(Estado.BAJA_DEFINITIVA);
-			}
-		}
-
+	public boolean esInactiva(Compania entidad) {
+		return entidad.getEstado() == EstadoCompania.BAJA;
 	}
 
 	public List<CompaniaDTO> listarTodoConDeptos() {
@@ -107,7 +94,24 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 		return companiaRepository.findByCif(cif).map(companiaMapper::toDTO);
 	}
 
-	public List<CompaniaDTO> buscar(String nombre, String cif, Estado estado) {
-		return companiaRepository.buscar(nombre, cif, estado).stream().map(companiaMapper::toDTO).toList();
+	public List<CompaniaDTO> buscar(CompaniaFilter filtro) {
+		return companiaRepository.buscar(filtro.getNombre(), filtro.getCif(), filtro.getEstado()).stream().map(companiaMapper::toDTO).toList();
 	}
+
+	public List<CompaniaDTO> listarActivas() {
+		List<Compania> todas = companiaRepository.findAll();
+		todas.forEach(c -> System.out.println("Compania: " + c.getNombre() + " | Estado: " + c.getEstado()));
+		return companiaRepository.findByEstado(EstadoCompania.ACTIVA).stream().map(companiaMapper::toDTO).toList();
+	}
+
+	public List<CompaniaDTO> listaParaExcel(String nombre, String cif, EstadoCompania estado) {
+
+		String n = (nombre == null || nombre.isBlank()) ? null : nombre.trim().toLowerCase();
+		String c = (cif == null || cif.isBlank()) ? null : cif.trim().toLowerCase();
+		return companiaRepository.findAllWithDepartamentos().stream().map(companiaMapper::toDTO)
+				.filter(x -> n == null || x.getNombre().toLowerCase().contains(n))
+				.filter(x -> c == null || x.getCif().toLowerCase().contains(c))
+				.filter(x -> estado == null || x.getEstado() == estado).toList();
+	}
+
 }

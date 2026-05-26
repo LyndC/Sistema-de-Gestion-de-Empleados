@@ -1,10 +1,12 @@
 package org.proyectouno.usersystem.entity;
 
-import java.time.LocalDate;
-
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
+//@AllArgsConstructor
 public class Empleado extends Usuario {
 
 	@Column(unique = true, nullable = false, length = 9)
@@ -32,15 +34,23 @@ public class Empleado extends Usuario {
 	@Column(nullable = false)
 	private Double salario = 0.0;
 
-	// Relación con Departamento ()
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "departamento_id")
+	@JoinColumn(name = "departamento_id", nullable = false)
 	private Departamento departamento;
 
-	@Column(name = "fecha_alta")
-	private LocalDate fechaAlta;
-
-	@Column(name = "fecha_baja")
-	private LocalDate fechaBaja;
+	
+	
+	
+	public Empleado(String username,String password,String email, String dni, String nombre, String apellidos, String telefono, Double salario, Departamento departamento) {
+		super(username, password, email);
+		this.dni = dni;
+		this.nombre = nombre;
+		this.apellidos = apellidos;
+		this.telefono =telefono;
+		this.salario = salario;
+		this.departamento = departamento;
+	}
+	
+	
 
 }

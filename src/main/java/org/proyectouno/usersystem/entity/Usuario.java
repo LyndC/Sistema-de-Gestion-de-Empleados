@@ -2,7 +2,7 @@ package org.proyectouno.usersystem.entity;
 
 import java.time.LocalDateTime;
 
-import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.EstadoUsuario;
 import org.proyectouno.usersystem.enums.Rol;
 
 import jakarta.persistence.Column;
@@ -24,8 +24,8 @@ import lombok.Setter;
 @Table(name = "usuario")
 @Getter
 @Setter
-@AllArgsConstructor
-@NoArgsConstructor
+//@AllArgsConstructor
+//@NoArgsConstructor
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Usuario {
 	@Id
@@ -47,7 +47,7 @@ public class Usuario {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
-	private Estado estado = Estado.ACTIVO;
+	private EstadoUsuario estado = EstadoUsuario.ACTIVO;
 	
 	@Column(name = "intentos_login", nullable = false)
 	private int intentosLogin = 0;
@@ -55,7 +55,20 @@ public class Usuario {
 	@Column(name = "fecha_ultimo_acceso")
     private LocalDateTime fechaUltimoAcceso;
 
-	@Column(name = "fecha_registro", updatable = false)
-	private LocalDateTime fechaRegistro = LocalDateTime.now();
+	@Column(name = "fecha_alta", updatable = false)
+	private LocalDateTime fechaAlta = LocalDateTime.now();
+	
+	@Column(name = "fecha_baja")
+	private LocalDateTime fechaBaja;
+	
+	
+	public Usuario() {
+	}
+
+	public Usuario(String username, String password, String email) {
+	    this.username = username;
+	    this.password = password;
+	    this.email = email;
+	}
 
 }

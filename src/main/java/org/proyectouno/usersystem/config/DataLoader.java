@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Usuario;
-import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.EstadoUsuario;
 import org.proyectouno.usersystem.enums.Rol;
 import org.proyectouno.usersystem.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +30,7 @@ public class DataLoader implements CommandLineRunner {
 			admin.setUsername("Admin");
 			admin.setPassword(passwordEncoder.encode("admin123"));
 			admin.setEmail("admin.sistema@pruebas.com");
-			admin.setEstado(Estado.ACTIVO);
+			admin.setEstado(EstadoUsuario.ACTIVO);
 			admin.setRol(Rol.ADMIN);
 			admin.setIntentosLogin(0);
 

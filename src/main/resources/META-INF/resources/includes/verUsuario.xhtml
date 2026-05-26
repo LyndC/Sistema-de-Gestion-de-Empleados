@@ -1,11 +1,10 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-	xmlns:h="jakarta.faces.html" 
-    xmlns:ui="jakarta.faces.facelets"
-    xmlns:f="jakarta.faces.core"
-	xmlns:p="http://primefaces.org/ui">
+	xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets"
+	xmlns:f="jakarta.faces.core" xmlns:p="http://primefaces.org/ui">
 
 	<div class="card-container">
-		<h3 style="color: #1e293b; margin-bottom: 20px;">Detalles del Empleado</h3>
+		<h3 style="color: #1e293b; margin-bottom: 20px;">Detalles del
+			Empleado</h3>
 
 		<p:panelGrid columns="2" styleClass="ui-fluid">
 			<h:outputLabel value="Nombre:" style="font-weight:bold" />
@@ -24,15 +23,27 @@
 			<h:outputText value="#{empleadoBean.empleadoSeleccionado.telefono}" />
 
 			<h:outputLabel value="Compañía:" style="font-weight:bold" />
-			<h:outputText value="#{empleadoBean.empleadoSeleccionado.nombreCompania}" />
+			<h:outputText
+				value="#{empleadoBean.empleadoSeleccionado.departamento.compania.nombre}" />
 
 			<h:outputLabel value="Departamento:" style="font-weight:bold" />
-			<h:outputText value="#{empleadoBean.empleadoSeleccionado.nombreDepartamento}" />
+			<h:outputText
+				value="#{empleadoBean.empleadoSeleccionado.departamento.nombre}" />
 
 			<h:outputLabel value="Salario Mensual:" style="font-weight:bold" />
 			<h:outputText value="#{empleadoBean.empleadoSeleccionado.salario}">
-                <f:convertNumber type="currency" currencySymbol="€" locale="es_ES" />
-            </h:outputText>
+				<f:convertNumber type="currency" currencySymbol="€" locale="es_ES" />
+			</h:outputText>
+
+			<h:outputLabel value="Fecha de Alta:" style="font-weight:bold" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.fechaAlta}">
+				<f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm" />
+			</h:outputText>
+			
+			<h:outputLabel value="Fecha de Baja:" style="font-weight:bold" />
+			<h:outputText value="#{empleadoBean.empleadoSeleccionado.fechaBaja}">
+				<f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm" />
+			</h:outputText>
 
 			<h:outputLabel value="Estado de la Cuenta:" style="font-weight:bold" />
 			<h:panelGroup>
@@ -40,16 +51,15 @@
 					style="padding: 5px 10px; border-radius: 4px; font-weight: bold; 
                      background-color: #{empleadoBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#dcfce7' : '#fee2e2'}; 
                      color: #{empleadoBean.empleadoSeleccionado.estado eq 'ACTIVO' ? '#166534' : '#991b1b'};">
-					#{empleadoBean.empleadoSeleccionado.estado} 
-                </span>
-            </h:panelGroup> </p:panelGrid>
+					#{empleadoBean.empleadoSeleccionado.estado} </span>
+			</h:panelGroup>
+		</p:panelGrid>
 
 		<div style="margin-top: 20px; text-align: right;">
 			<p:commandButton value="Volver" icon="pi pi-arrow-left"
 				action="#{adminBean.cambiarVista('LISTADO')}"
-				update=":form:areaTrabajo" 
-                process="@this" 
-                styleClass="ui-button-secondary" />
+				update=":form:areaTrabajo" process="@this"
+				styleClass="ui-button-secondary" />
 		</div>
 	</div>
 </ui:composition>

@@ -1,16 +1,19 @@
 package org.proyectouno.usersystem.bean;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.List;
 
 import org.proyectouno.usersystem.dto.CompaniaDTO;
-import org.proyectouno.usersystem.enums.Estado;
+import org.proyectouno.usersystem.enums.EstadoCompania;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.filter.CompaniaFilter;
 import org.proyectouno.usersystem.service.CompaniaService;
+import org.proyectouno.usersystem.util.UtilBean;
+import org.proyectouno.usersystem.util.UtilDescarga;
+import org.proyectouno.usersystem.util.UtilExcel;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import lombok.Getter;
@@ -24,18 +27,18 @@ import lombok.Setter;
 @RequiredArgsConstructor
 public class CompaniaBean implements Serializable {
 
+	private static final long serialVersionUID = 1L;
+
 	private final CompaniaService companiaService;
+	private final UtilBean utilBean;
 	private final AdminBean adminBean;
+	private CompaniaFilter filtro = new CompaniaFilter();
 
 	private List<CompaniaDTO> listaCompanias;
 
-	// filtros
-	private String filtroNombre;
-	private String filtroCif;
-	private Estado filtroEstado;
-
 	private CompaniaDTO companiaSeleccionada;
-	
+	private CompaniaDTO companiaADarDeBaja;
+
 	private boolean editarC;
 
 	@PostConstruct
@@ -45,7 +48,7 @@ public class CompaniaBean implements Serializable {
 	}
 
 	public void cargarDatos() {
-		this.listaCompanias = companiaService.listarTodos();
+		this.listaCompanias = companiaService.listarActivas();
 	}
 
 	public void registrarNuevaCompania() {
@@ -61,14 +64,14 @@ public class CompaniaBean implements Serializable {
 			cargarDatos();
 			companiaSeleccionada = new CompaniaDTO();
 
-			addMensaje(FacesMessage.SEVERITY_INFO, "Éxito",
+			utilBean.addInfo("Éxito",
 					editando ? "Compañía actualizada correctamente" : "Compañía registrada correctamente");
-					this.adminBean.cambiarVista("LISTA_COMPANIAS");
+			this.adminBean.cambiarVista("LISTA_COMPANIAS");
 
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_WARN, "Error de validación", e.getMessage());
+			utilBean.addWarn("Error de validación", e.getMessage());
 		} catch (Exception e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo completar la operación");
+			utilBean.addWarn("Error", e.getMessage());
 		}
 	}
 
@@ -77,17 +80,17 @@ public class CompaniaBean implements Serializable {
 			companiaService.actualizar(dto.getId(), dto);
 			cargarDatos();
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
+			utilBean.addWarn("Error", e.getMessage());
 		}
 	}
-	
-	public Estado[] getEstados() {
-	    return Estado.values();
+
+	public EstadoCompania[] getEstados() {
+		return EstadoCompania.values();
 	}
 
 	public void prepararNuevaCompania() {
 		this.companiaSeleccionada = new CompaniaDTO();
-		this.companiaSeleccionada.setEstado(Estado.ACTIVO);
+		this.companiaSeleccionada.setEstado(EstadoCompania.ACTIVA);
 		this.editarC = false;
 	}
 
@@ -97,27 +100,40 @@ public class CompaniaBean implements Serializable {
 	}
 
 	public void buscar() {
-		this.listaCompanias = companiaService.buscar(filtroNombre, filtroCif, filtroEstado);
+		this.listaCompanias = companiaService.buscar(filtro);
 	}
 
 	public void limpiarFiltros() {
-		this.filtroNombre = null;
-		this.filtroCif = null;
-		this.filtroEstado = null;
+		this.filtro = new CompaniaFilter();
 		cargarDatos();
 	}
 
-	public void eliminarCompania(CompaniaDTO dto) {
+	public void prepararBaja(CompaniaDTO dto) {
+		this.companiaADarDeBaja = dto;
+	}
+
+	public void dardeBaja(CompaniaDTO dto) {
 		try {
 			companiaService.eliminar(dto.getId());
 			cargarDatos();
+			companiaADarDeBaja = null;
+			utilBean.addInfo("Éxito", "Compañía dada de baja correctamente.");
 		} catch (BusinessException e) {
-			addMensaje(FacesMessage.SEVERITY_ERROR, "Error", e.getMessage());
+			utilBean.addError("Error", "Operación no completada");
 		}
 	}
 
-	// método para evitar escribir tanto FacesContext
-	private void addMensaje(FacesMessage.Severity severity, String resumen, String detalle) {
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(severity, resumen, detalle));
+	public void exportarExcel() {
+		try {
+			List<CompaniaDTO> lista = companiaService.listaParaExcel(this.filtro.getNombre(), this.filtro.getCif(), this.filtro.getEstado());
+			byte[] bytes = UtilExcel.generarInformeCompanias(lista);
+
+			UtilDescarga.descargarExcel(bytes, "informe_companias.xlsx");
+		} catch (BusinessException e) {
+			utilBean.addError("Error al exportar el Excel", e.getMessage());
+		} catch (IOException e) {
+			utilBean.addError("Error", "Error al escribir el archivo");
+		}
 	}
+
 }

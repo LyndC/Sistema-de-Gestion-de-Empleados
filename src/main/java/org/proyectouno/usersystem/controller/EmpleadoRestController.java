@@ -1,4 +1,4 @@
-package org.proyectouno.usersystem.controller;
+/*package org.proyectouno.usersystem.controller;
 
 import java.util.List;
 
@@ -42,4 +42,4 @@ public class EmpleadoRestController {
     public void eliminar(@PathVariable Long id) {
         empleadoService.eliminar(id);
     }
-}
+}*/

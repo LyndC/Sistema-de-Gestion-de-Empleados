@@ -1,12 +1,13 @@
 package org.proyectouno.usersystem.service;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import org.proyectouno.usersystem.dto.NominaDTO;
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Nomina;
+import org.proyectouno.usersystem.enums.EstadoNomina;
 import org.proyectouno.usersystem.exception.BusinessException;
+import org.proyectouno.usersystem.mapper.BaseMapper;
 import org.proyectouno.usersystem.mapper.NominaMapper;
 import org.proyectouno.usersystem.repository.EmpleadoRepository;
 import org.proyectouno.usersystem.repository.NominaRepository;
@@ -29,13 +30,8 @@ public class NominaService extends BaseService<Nomina, NominaDTO, Long> {
 	}
 
 	@Override
-	protected NominaDTO toDTO(Nomina entity) {
-		return nominaMapper.toDTO(entity);
-	}
-
-	@Override
-	protected Nomina toEntity(NominaDTO dto) {
-		return nominaMapper.toEntity(dto);
+	protected BaseMapper<Nomina, NominaDTO> getMapper() {
+		return this.nominaMapper;
 	}
 
 	@Override
@@ -43,37 +39,38 @@ public class NominaService extends BaseService<Nomina, NominaDTO, Long> {
 		return "Nómina";
 	}
 
-	
 	@Override
 	protected void antesDeGuardar(Nomina entidad, NominaDTO dto) {
-		
-		Empleado empleado = empleadoRepository.findById(dto.getIdEmpleado())
+
+		Empleado empleado = empleadoRepository.findById(dto.getEmpleado().getId())
 				.orElseThrow(() -> new BusinessException("El empleado no existe."));
 		entidad.setEmpleado(empleado);
 
-		
-		if (entidad.getFechaSubida() == null) {
-			entidad.setFechaSubida(LocalDate.now());
-		}
 	}
 
 	@Override
 	public void datosActualizados(Nomina entidad, NominaDTO dto) {
-		
+
 		entidad.setMes(dto.getMes());
 		entidad.setAnio(dto.getAnio());
 	}
 
 	@Override
 	public void bajaLogica(Nomina nomina) {
+		nomina.setEstado(EstadoNomina.NO_DISPONIBLE);
+		nominaRepository.save(nomina);
+
+	}
 	
+	@Override
+	public boolean esInactiva(Nomina entidad) {
+		return entidad.getEstado()== EstadoNomina.NO_DISPONIBLE;
 	}
 
-	public List<NominaDTO> listasNominasByEmpleado(Long idEmpleado) {
-		Empleado empleado = empleadoRepository.findById(idEmpleado)
-				.orElseThrow(() -> new BusinessException("Empleado no encontrado."));
+	public List<NominaDTO> listasNominasByEmpleado(Long empleadoId) {
+		empleadoRepository.findById(empleadoId).orElseThrow(() -> new BusinessException("Empleado no encontrado."));
 
-		return nominaRepository.findByEmpleadoOrderByFechaSubidaDesc(empleado).stream().map(nominaMapper::toDTO)
+		return nominaRepository.findByEmpleadoIdOrderByFechaSubidaDesc(empleadoId).stream().map(nominaMapper::toDTO)
 				.toList();
 	}
 

@@ -1,0 +1,81 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets">
+
+	<div class="card-container">
+
+		<!-- HEADER -->
+		<div
+			style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+			<h3 style="margin: 0; color: #0f172a;">
+				Empleados de: <span style="color: #3b82f6;">
+					#{empleadoBean.departamentoSeleccionado.nombre} </span>
+			</h3>
+		</div>
+
+		<!-- TABLA -->
+		<p:dataTable id="tablaEmpleadosDepto"
+			value="#{empleadoBean.listaEmpleadosPorDepto}" var="emp"
+			paginator="true" rows="10"
+			emptyMessage="No hay empleados en este departamento."
+			stripedRows="true">
+
+			<p:column headerText="Nombre y Apellidos" sortBy="#{emp.nombre}">
+				<h:outputText value="#{emp.nombre} #{emp.apellidos}" />
+			</p:column>
+
+			<p:column headerText="DNI">
+				<h:outputText value="#{emp.dni}" />
+			</p:column>
+
+			<p:column headerText="Departamento">
+				<h:outputText value="#{emp.departamento.nombre}" />
+			</p:column>
+
+			<p:column headerText="Compañía">
+				<h:outputText value="#{emp.departamento.compania.nombre}" />
+			</p:column>
+
+			<p:column headerText="Estado" style="text-align:center;">
+				<p:tag severity="#{emp.estado eq 'ACTIVO' ? 'success' : 'danger'}"
+					value="#{emp.estado}" rounded="true" />
+			</p:column>
+
+			<p:column headerText="Acciones"
+				style="width:80px; text-align:center;">
+				<p:menuButton icon="pi pi-ellipsis-h">
+
+					<p:menuitem value="Editar" icon="pi pi-pencil"
+						rendered="#{usuarioBean.isAdmin()}"
+						action="#{empleadoBean.prepararEditarEmpleado(emp)}"
+						update=":form:areaTrabajo" />
+
+					<p:menuitem value="Visualizar" icon="pi pi-eye"
+						action="#{empleadoBean.prepararVisualizarEmpleado(emp)}"
+						update=":form:areaTrabajo" />
+
+					<p:separator />
+
+					<p:menuitem value="Dar de Baja" icon="pi pi-ban"
+						rendered="#{emp.estado eq 'ACTIVO' and usuarioBean.isAdmin()}"
+						action="#{empleadoBean.cambiarEstado(emp, 'INACTIVO')}"
+						update="tablaEmpleadosDepto" style="color: red;" />
+
+				</p:menuButton>
+
+				</p:column>
+		</p:dataTable>
+
+		<!-- VOLVER -->
+		<div style="margin-top: 20px;">
+			<p:commandLink action="#{adminBean.cambiarVista('LISTA_DEPTOS')}"
+				update=":form:areaTrabajo"
+				style="font-size:13px; color:#64748b; text-decoration:none;">
+				<i class="pi pi-arrow-left" style="font-size: 10px;" />
+                Volver a Departamentos
+            </p:commandLink>
+		</div>
+
+	</div>
+
+</ui:composition>
