@@ -4,7 +4,11 @@ import java.util.List;
 
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.mapper.BaseMapper;
+import org.proyectouno.usersystem.specification.ConditionFilter;
+import org.proyectouno.usersystem.specification.GenericSpecification;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.transaction.annotation.Transactional;
 
 public abstract class BaseService<T, D, ID> {
@@ -17,7 +21,7 @@ public abstract class BaseService<T, D, ID> {
 
 	protected abstract void datosActualizados(T entidadExistente, D dto);
 
-	protected abstract void bajaLogica(T entidad);
+	protected abstract void bajaLogica(T entidad);	
 	
 	protected abstract boolean esInactiva(T entidad);
 
@@ -64,6 +68,13 @@ public abstract class BaseService<T, D, ID> {
 		getRepository().save(entidad);
 
 	}
+	
+	@SuppressWarnings("unchecked")
+    public List<D> buscarConFiltrosGenericos(List<ConditionFilter> filtros) {
+        JpaSpecificationExecutor<T> specRepo = (JpaSpecificationExecutor<T>) getRepository();
+        Specification<T> spec = GenericSpecification.conFiltros(filtros);
+        return specRepo.findAll(spec).stream().map(getMapper()::toDTO).toList();
+    }
 	
 	
 

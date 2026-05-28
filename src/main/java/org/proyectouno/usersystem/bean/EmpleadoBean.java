@@ -9,13 +9,16 @@ import java.util.List;
 import org.proyectouno.usersystem.dto.CompaniaDTO;
 import org.proyectouno.usersystem.dto.DepartamentoDTO;
 import org.proyectouno.usersystem.dto.EmpleadoDTO;
+import org.proyectouno.usersystem.entity.Empleado_;
 import org.proyectouno.usersystem.enums.EstadoUsuario;
+import org.proyectouno.usersystem.enums.OperadorRelacional;
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.filter.EmpleadoFilter;
 import org.proyectouno.usersystem.repository.EmpleadoRepository;
 import org.proyectouno.usersystem.service.CompaniaService;
 import org.proyectouno.usersystem.service.DepartamentoService;
 import org.proyectouno.usersystem.service.EmpleadoService;
+import org.proyectouno.usersystem.specification.ConditionFilter;
 import org.proyectouno.usersystem.util.UtilBean;
 import org.proyectouno.usersystem.util.UtilDescarga;
 import org.proyectouno.usersystem.util.UtilExcel;
@@ -42,7 +45,7 @@ public class EmpleadoBean implements Serializable {
 	private final EmpleadoRepository empleadoRepository;
 	private final UtilBean utilBean;
 	private EmpleadoFilter filtro = new EmpleadoFilter();
-
+	private List<ConditionFilter> filtros = new ArrayList<>();
 	private List<EmpleadoDTO> listaEmpleados;
 	private List<CompaniaDTO> listaCompanias;
 	private List<DepartamentoDTO> listaDepartamentosFormulario;
@@ -65,7 +68,7 @@ public class EmpleadoBean implements Serializable {
 	}
 
 	public void cargarDatos() {
-		this.listaEmpleados = empleadoService.buscarConFiltros(filtro);
+		this.listaEmpleados = empleadoService.buscarConFiltros(filtros);
 		this.listaCompanias = companiaService.listarActivas();
 
 	}
@@ -162,8 +165,42 @@ public class EmpleadoBean implements Serializable {
 
 	}
 
-	public void aplicarFiltros() {
-		this.listaEmpleados = empleadoService.buscarConFiltros(filtro);
+	public void agregarFiltro() {
+		this.filtros = new ArrayList<>();
+		if (filtro.getNombre() != null && !filtro.getNombre().isBlank()) {
+			filtros.add(new ConditionFilter(Empleado_.NOMBRE, this.filtro.getNombre(), OperadorRelacional.CONTIENE));
+		}
+		if (filtro.getApellidos() != null && !filtro.getApellidos().isBlank()) {
+			filtros.add(
+					new ConditionFilter(Empleado_.APELLIDOS, this.filtro.getApellidos(), OperadorRelacional.CONTIENE));
+		}
+		if (filtro.getDni() != null && !filtro.getDni().isBlank()) {
+			filtros.add(new ConditionFilter(Empleado_.DNI, this.filtro.getDni(), OperadorRelacional.CONTIENE));
+		}
+		if (filtro.getEstado() != null) {
+			filtros.add(new ConditionFilter(Empleado_.ESTADO, this.filtro.getEstado(), OperadorRelacional.IGUAL));
+		}
+		if (filtro.getCompaniaId() != null) {
+			filtros.add(new ConditionFilter("departamento.compania.id", this.filtro.getCompaniaId(),
+					OperadorRelacional.IGUAL));
+		}
+		if (filtro.getDeptoId() != null) {
+			filtros.add(new ConditionFilter("departamento.id", this.filtro.getDeptoId(), OperadorRelacional.MAYOR_IGUAL_QUE));
+		}
+		if (filtro.getFechaDesde() != null) {
+			filtros.add(new ConditionFilter(Empleado_.FECHA_ALTA, this.filtro.getFechaDesde(),
+					OperadorRelacional.MAYOR_IGUAL_QUE));
+		}
+		if (filtro.getFechaHasta() != null) {
+			filtros.add(new ConditionFilter(Empleado_.FECHA_BAJA, this.filtro.getFechaHasta(),
+					OperadorRelacional.MENOR_IGUAL_QUE));
+		}
+
+		this.buscar();
+	}
+
+	public void buscar() {
+		this.listaEmpleados = empleadoService.buscarConFiltros(this.filtros);
 	}
 
 	// para filtrar
@@ -176,10 +213,16 @@ public class EmpleadoBean implements Serializable {
 		}
 	}
 
+	public void eliminarFiltro(ConditionFilter filtro) {
+		filtros.remove(filtro);
+		buscar();
+	}
+
 	public void limpiarFiltros() {
+		filtros.clear();
 		this.filtro = new EmpleadoFilter();
 		listaDepartamentosFiltro = new ArrayList<>();
-		cargarDatos();
+		buscar();
 	}
 
 	// metodo actualizar deptos, al seleccionar compañia

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Recuperar Contraseña</title>
+</h:head>
+
+<h:body>
+    <div class="flex justify-content-center align-items-center min-h-screen">
+        <p:panel header="Cambiar Contraseña" style="width: 400px; margin: auto;">
+
+            <h:form id="formClave">
+
+                <p:messages id="messages" showDetail="true" closable="true"/>
+
+                <div class="field mb-3">
+                    <p:outputLabel for="claveActual" value="Contraseña actual"/>
+                    <p:password id="claveActual"
+                                value="#{usuarioBean.claveActual}"
+                                required="true"
+                                requiredMessage="La contraseña actual es obligatoria."
+                                feedback="false"
+                                styleClass="w-full"/>
+                </div>
+
+                <div class="field mb-3">
+                    <p:outputLabel for="nuevaClave" value="Nueva contraseña"/>
+                    <p:password id="nuevaClave"
+                                value="#{usuarioBean.nuevaClave}"
+                                required="true"
+                                requiredMessage="La nueva contraseña es obligatoria."
+                                feedback="true"
+                                match="confirmarClave"
+                                styleClass="w-full"/>
+                </div>
+
+                <div class="field mb-3">
+                    <p:outputLabel for="confirmarClave" value="Confirmar nueva contraseña"/>
+                    <p:password id="confirmarClave"
+                                value="#{usuarioBean.confirmarClave}"
+                                required="true"
+                                requiredMessage="Debes confirmar la nueva contraseña."
+                                feedback="false"
+                                styleClass="w-full"/>
+                </div>
+
+                <div class="flex gap-2 justify-content-end mt-3">
+                    <p:commandButton value="Guardar"
+                                     icon="pi pi-save"
+                                     action="#{usuarioBean.actualizarClave()}"
+                                     update="messages"
+                                     styleClass="p-button-success"/>
+
+                    <p:commandButton value="Cancelar"
+                                     icon="pi pi-times"
+                                     action="#{usuarioBean.logout()}"
+                                     immediate="true"
+                                     styleClass="p-button-secondary"/>
+                </div>
+
+            </h:form>
+        </p:panel>
+    </div>
+</h:body>
+</html>

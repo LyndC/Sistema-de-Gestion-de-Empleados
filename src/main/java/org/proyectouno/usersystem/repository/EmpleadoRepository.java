@@ -8,14 +8,13 @@ import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.enums.EstadoUsuario;
 import org.proyectouno.usersystem.enums.Rol;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import io.swagger.v3.oas.annotations.Parameter;
-
 @Repository
-public interface EmpleadoRepository extends BaseRepository<Empleado, Long> {
+public interface EmpleadoRepository extends BaseRepository<Empleado, Long>, JpaSpecificationExecutor<Empleado> {
 
 	@Query("SELECT e FROM Empleado e WHERE e.dni = :dni")
 	Optional<Empleado> findByDni(@Param("dni") String dni);

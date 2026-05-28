@@ -2,13 +2,17 @@ package org.proyectouno.usersystem.bean;
 
 import java.io.IOException;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.proyectouno.usersystem.dto.CompaniaDTO;
+import org.proyectouno.usersystem.entity.Compania_;
 import org.proyectouno.usersystem.enums.EstadoCompania;
+import org.proyectouno.usersystem.enums.OperadorRelacional;
 import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.filter.CompaniaFilter;
 import org.proyectouno.usersystem.service.CompaniaService;
+import org.proyectouno.usersystem.specification.ConditionFilter;
 import org.proyectouno.usersystem.util.UtilBean;
 import org.proyectouno.usersystem.util.UtilDescarga;
 import org.proyectouno.usersystem.util.UtilExcel;
@@ -33,13 +37,14 @@ public class CompaniaBean implements Serializable {
 	private final UtilBean utilBean;
 	private final AdminBean adminBean;
 	private CompaniaFilter filtro = new CompaniaFilter();
-
 	private List<CompaniaDTO> listaCompanias;
 
 	private CompaniaDTO companiaSeleccionada;
 	private CompaniaDTO companiaADarDeBaja;
 
 	private boolean editarC;
+	
+	private List<ConditionFilter> filtros = new ArrayList<>();
 
 	@PostConstruct
 	public void init() {
@@ -99,15 +104,6 @@ public class CompaniaBean implements Serializable {
 		this.editarC = true;
 	}
 
-	public void buscar() {
-		this.listaCompanias = companiaService.buscar(filtro);
-	}
-
-	public void limpiarFiltros() {
-		this.filtro = new CompaniaFilter();
-		cargarDatos();
-	}
-
 	public void prepararBaja(CompaniaDTO dto) {
 		this.companiaADarDeBaja = dto;
 	}
@@ -125,8 +121,7 @@ public class CompaniaBean implements Serializable {
 
 	public void exportarExcel() {
 		try {
-			List<CompaniaDTO> lista = companiaService.listaParaExcel(this.filtro.getNombre(), this.filtro.getCif(), this.filtro.getEstado());
-			byte[] bytes = UtilExcel.generarInformeCompanias(lista);
+			byte[] bytes = UtilExcel.generarInformeCompanias(this.listaCompanias);
 
 			UtilDescarga.descargarExcel(bytes, "informe_companias.xlsx");
 		} catch (BusinessException e) {
@@ -134,6 +129,45 @@ public class CompaniaBean implements Serializable {
 		} catch (IOException e) {
 			utilBean.addError("Error", "Error al escribir el archivo");
 		}
+	}
+
+	public void agregarFiltro() {
+		if (filtro.getNombre() != null && !filtro.getNombre().isBlank()) {
+			filtros.add(new ConditionFilter(Compania_.NOMBRE, this.filtro.getNombre(), OperadorRelacional.CONTIENE));
+		}
+
+		if (filtro.getCif() != null && !filtro.getCif().isBlank()) {
+			filtros.add(new ConditionFilter(Compania_.CIF, this.filtro.getCif(), OperadorRelacional.CONTIENE));
+		}
+
+		if (filtro.getEstado() != null) {
+			filtros.add(new ConditionFilter(Compania_.ESTADO, this.filtro.getEstado(), OperadorRelacional.IGUAL));
+		}
+
+		buscar();
+	}
+
+	public void eliminarFiltro(ConditionFilter filtro) {
+		filtros.remove(filtro);
+		buscar();
+	}
+
+	public void buscar() {
+		this.listaCompanias = companiaService.buscarConFiltrosGenericos(filtros);
+	}
+
+	public void limpiarFiltros() {
+		filtros.clear();
+		filtro = new CompaniaFilter();
+		buscar();
+	}
+
+	public OperadorRelacional[] getOperadores() {
+		return OperadorRelacional.values();
+	}
+
+	public String[] getCampos() {
+		return new String[] { "nombre", "cif", "estado" };
 	}
 
 }

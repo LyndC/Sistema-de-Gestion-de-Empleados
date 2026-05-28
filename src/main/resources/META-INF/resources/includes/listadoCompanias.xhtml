@@ -10,7 +10,7 @@
 		<div
 			style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
 
-			<p:inputText value="#{companiaBean.filtro.nombre}"
+			 <p:inputText value="#{companiaBean.filtro.nombre}"
 				placeholder="Nombre" style="width:200px;" />
 
 			<p:inputText value="#{companiaBean.filtro.cif}" placeholder="CIF"
@@ -23,19 +23,22 @@
 				<f:selectItems value="#{companiaBean.estados}" var="est"
 					itemLabel="#{est}" itemValue="#{est}" />
 			</p:selectOneMenu>
+			
 
+			
+			<div style="display:flex; gap:8px; margin-top:12px;">
 			<p:commandButton value="Buscar" icon="pi pi-search"
-				action="#{companiaBean.buscar}" process="@form"
+				action="#{companiaBean.agregarFiltro}" process="@form"
 				update=":form:areaTrabajo" styleClass="ui-button-primary" />
 
 			<p:commandButton value="Limpiar" icon="pi pi-times"
-				action="#{companiaBean.limpiarFiltros()}" update=":form:areaTrabajo"
+				action="#{companiaBean.limpiarFiltros}" update=":form:areaTrabajo"
 				styleClass="ui-button-secondary" />
 
 			<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
 				styleClass="ui-button-success"
 				action="#{companiaBean.exportarExcel}" ajax="false" />
-
+			</div>
 		</div>
 
 	</div>

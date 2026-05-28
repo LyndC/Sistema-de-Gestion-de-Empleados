@@ -24,15 +24,16 @@ import lombok.Setter;
 @Table(name = "compania")
 @Getter
 @Setter
-//@AllArgsConstructor
-//@NoArgsConstructor
-public class Compania {
+@AllArgsConstructor
+@NoArgsConstructor
+public class Compania extends BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-
+	
 	@Column(nullable = false, unique = true)
 	private String nombre;
+	
 
 	@Column(nullable = false, unique = true)
 	private String cif;
@@ -47,17 +48,7 @@ public class Compania {
 	@Column(name = "fecha_registro")
 	private LocalDateTime fechaRegistro = LocalDateTime.now();
 	
-	
-	public Compania() {
-	}
-	
-	
-	public Compania(Long id, String nombre, String cif) {
-		this.id = id;
-		this.nombre = nombre;
-		this.cif = cif;
-			
 		
-	}
 	
+		
 }

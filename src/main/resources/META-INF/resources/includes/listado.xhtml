@@ -35,6 +35,7 @@
 					<p:selectOneMenu value="#{empleadoBean.filtro.companiaId}"
 						style="width:100%;">
 						<p:ajax listener="#{empleadoBean.actualizarDepartamentosFiltro}"
+							process = "@this"
 							update="filtroDepto" />
 						<f:selectItem itemLabel="Compañía" itemValue="#{null}" />
 						<f:selectItems value="#{empleadoBean.listaCompanias}" var="c"
@@ -62,11 +63,12 @@
 				<div style="display: flex; gap: 10px; margin-top: 4px;">
 
 					<p:commandButton value="Buscar" icon="pi pi-search"
-						action="#{empleadoBean.aplicarFiltros()}" process="@form"
-						update="usuariosDT :form:msgs" styleClass="ui-button-primary" />
+						action="#{empleadoBean.agregarFiltro}" process="@form"
+						update="usuariosDT :form:msgs" styleClass="ui-button-primary" 
+						partialSubmit="false"/>
 
 					<p:commandButton value="Limpiar" icon="pi pi-times"
-						action="#{empleadoBean.limpiarFiltros()}"
+						action="#{empleadoBean.limpiarFiltros}"
 						update=":form:areaTrabajo" styleClass="ui-button-secondary" />
 
 					<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"

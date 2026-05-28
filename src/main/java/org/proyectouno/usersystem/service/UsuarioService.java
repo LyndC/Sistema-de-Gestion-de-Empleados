@@ -61,5 +61,14 @@ public class UsuarioService {
 		u.setEstado(nuevoEstado);
 		usuarioRepository.save(u);
 	}
+	
+	@Transactional
+	public void actualizarClave(Usuario usuario, String claveActual, String nuevaClave) {
+	    if (!passwordEncoder.matches(claveActual, usuario.getPassword())) {
+	        throw new BusinessException("La contraseña actual es incorrecta.");
+	    }
+	    usuario.setPassword(passwordEncoder.encode(nuevaClave));
+	    usuarioRepository.save(usuario);
+	}
 
 }

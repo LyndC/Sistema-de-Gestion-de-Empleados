@@ -3,9 +3,9 @@ package org.proyectouno.usersystem.bean;
 import java.io.Serializable;
 import java.util.List;
 
-import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Usuario;
 import org.proyectouno.usersystem.enums.Rol;
+import org.proyectouno.usersystem.exception.BusinessException;
 import org.proyectouno.usersystem.service.UsuarioService;
 import org.proyectouno.usersystem.util.UtilBean;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -29,25 +29,29 @@ import lombok.Setter;
 public class UsuarioBean implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-	private final  UsuarioService usuarioService;
-	private final  PasswordEncoder passwordEncoder;
-	private final  UtilBean utilBean;
+	private final UsuarioService usuarioService;
+	private final PasswordEncoder passwordEncoder;
+	private final UtilBean utilBean;
 
-	private  Usuario usuarioLogin;
-	private  Usuario usuarioLogueado;
+	private Usuario usuarioLogin;
+	private Usuario usuarioLogueado;
+
+	private String claveActual;
+	private String nuevaClave;
+	private String confirmarClave;
 
 	@PostConstruct
 	public void init() {
 		this.usuarioLogin = new Usuario();
 
 	}
-	
+
 	public Usuario getUsuarioLogin() {
-        if (this.usuarioLogin == null) {
-            this.usuarioLogin = new Usuario();
-        }
-        return usuarioLogin;
-    }
+		if (this.usuarioLogin == null) {
+			this.usuarioLogin = new Usuario();
+		}
+		return usuarioLogin;
+	}
 
 	public String login() {
 		try {
@@ -96,9 +100,24 @@ public class UsuarioBean implements Serializable {
 		return usuarioLogueado != null && Rol.USER.equals(usuarioLogueado.getRol());
 	}
 
-	
 	public String logout() {
 		FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
 		return "login?faces-redirect=true";
+	}
+
+	public void actualizarClave() {
+	    try {
+	        if (!this.nuevaClave.equals(this.confirmarClave)) {
+	            utilBean.addError("Error", "Las contraseñas no coinciden.");
+	            return;
+	        }
+	        usuarioService.actualizarClave(usuarioLogueado, this.claveActual, this.nuevaClave);
+	        this.claveActual = this.nuevaClave = this.confirmarClave = "";
+	        utilBean.addInfo("Éxito", "Contraseña actualizada con éxito.");
+	    } catch (BusinessException e) {
+	        utilBean.addError("Error", e.getMessage());
+	    } catch (Exception e) {
+	        utilBean.addError("Error Técnico", e.getMessage());
+	    }
 	}
 }

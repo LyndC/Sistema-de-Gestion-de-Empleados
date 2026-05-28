@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.enums.EstadoCompania;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
