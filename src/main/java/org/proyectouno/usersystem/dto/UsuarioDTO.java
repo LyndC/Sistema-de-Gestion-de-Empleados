@@ -31,7 +31,7 @@ public class UsuarioDTO extends BaseDTO {
 		private String email;
 		private Rol rol = Rol.USER;
 		private EstadoUsuario estado = EstadoUsuario.ACTIVO;
-		private int intentosLogin = 0;
+		private Integer intentosLogin = 0;
 		private LocalDateTime fechaUltimoAcceso;
 		private LocalDateTime fechaAlta = LocalDateTime.now();
 		private LocalDateTime fechaBaja;

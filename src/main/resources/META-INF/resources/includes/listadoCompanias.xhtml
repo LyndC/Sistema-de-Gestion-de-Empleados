@@ -5,43 +5,43 @@
 	<div
 		style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px">
 
-		<h2 style="margin: 0; color: #0f172a;">Lista de Compañías</h2>
+		<h3 style="margin: 0; color: #0f172a;">Lista de Compañías</h3>
+	</div>
+	<div
+		style="margin-top: 36px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
 
-		<div
-			style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+		<p:inputText value="#{companiaBean.filtro.nombre}"
+			placeholder="Nombre" style="width:200px;" />
 
-			 <p:inputText value="#{companiaBean.filtro.nombre}"
-				placeholder="Nombre" style="width:200px;" />
+		<p:inputText value="#{companiaBean.filtro.cif}" placeholder="CIF"
+			style="width:200px;" />
 
-			<p:inputText value="#{companiaBean.filtro.cif}" placeholder="CIF"
-				style="width:160px;" />
-
-			<p:selectOneMenu value="#{companiaBean.filtro.estado}"
-				style="width:160px;">
-				<f:selectItem itemLabel="Estado" itemValue="#{null}"
-					noSelectionOption="true" />
-				<f:selectItems value="#{companiaBean.estados}" var="est"
-					itemLabel="#{est}" itemValue="#{est}" />
-			</p:selectOneMenu>
-			
-
-			
-			<div style="display:flex; gap:8px; margin-top:12px;">
-			<p:commandButton value="Buscar" icon="pi pi-search"
-				action="#{companiaBean.agregarFiltro}" process="@form"
-				update=":form:areaTrabajo" styleClass="ui-button-primary" />
-
-			<p:commandButton value="Limpiar" icon="pi pi-times"
-				action="#{companiaBean.limpiarFiltros}" update=":form:areaTrabajo"
-				styleClass="ui-button-secondary" />
-
-			<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
-				styleClass="ui-button-success"
-				action="#{companiaBean.exportarExcel}" ajax="false" />
-			</div>
-		</div>
+		<p:selectOneMenu value="#{companiaBean.filtro.estado}"
+			style="width:200px;">
+			<f:selectItem itemLabel="Estado" itemValue="#{null}"
+				noSelectionOption="true" />
+			<f:selectItems value="#{companiaBean.estados}" var="est"
+				itemLabel="#{est}" itemValue="#{est}" />
+		</p:selectOneMenu>
 
 	</div>
+
+	<div class="seccion-botones">
+		<p:commandButton value="Buscar" icon="pi pi-search"
+			action="#{companiaBean.agregarFiltro}" process="@form"
+			update=":form:areaTrabajo" styleClass="ui-button-primary" />
+
+		<p:commandButton value="Limpiar" icon="pi pi-times"
+			action="#{companiaBean.limpiarFiltros}" update=":form:areaTrabajo"
+			styleClass="ui-button-secondary" />
+
+		<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
+			styleClass="ui-button-success" action="#{companiaBean.exportarExcel}"
+			ajax="false" />
+	</div>
+
+
+
 
 	<div
 		style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
@@ -76,7 +76,7 @@
 							</div>
 
 							<p:menuButton icon="pi pi-ellipsis-v"
-								styleClass="ui-button-flat ui-button-plain">
+								styleClass="icon-navy-gray">
 
 								<p:menuitem value="Editar" icon="pi pi-pencil"
 									action="#{adminBean.cambiarVista('FORM_COMPANIA')}"

@@ -29,14 +29,14 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/jakarta.faces.resource/**").permitAll()
                 .requestMatchers("/login.xhtml").permitAll()
-                
+                 
                 
                 // REGLAS POR ROL 
                 .requestMatchers("/adminPanel.xhtml").hasAuthority("ADMIN")	
                 .requestMatchers("/inicio.xhtml").hasAnyAuthority("ADMIN", "USER")
                 
                 // SEGURIDAD REST 
-                .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/api/**").permitAll()
                 
                 .anyRequest().authenticated()
             )

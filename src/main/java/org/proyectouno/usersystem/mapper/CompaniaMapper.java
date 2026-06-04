@@ -18,6 +18,8 @@ public interface CompaniaMapper extends BaseMapper<Compania, CompaniaDTO> {
 
 	@Override
 	@Mapping(target = "departamentos", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
+	@Mapping(target = "estado", defaultExpression = "java(org.proyectouno.usersystem.enums.EstadoCompania.ACTIVA)")
+	@Mapping(target = "fechaRegistro", defaultExpression = "java(java.time.LocalDateTime.now())")
 	Compania toEntity(CompaniaDTO dto);
 
 	@AfterMapping

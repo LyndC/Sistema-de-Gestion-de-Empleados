@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.primefaces.event.FileUploadEvent;
+import org.primefaces.model.file.UploadedFile;
 import org.proyectouno.usersystem.dto.CompaniaDTO;
 import org.proyectouno.usersystem.dto.DepartamentoDTO;
 import org.proyectouno.usersystem.dto.EmpleadoDTO;
@@ -185,7 +187,8 @@ public class EmpleadoBean implements Serializable {
 					OperadorRelacional.IGUAL));
 		}
 		if (filtro.getDeptoId() != null) {
-			filtros.add(new ConditionFilter("departamento.id", this.filtro.getDeptoId(), OperadorRelacional.MAYOR_IGUAL_QUE));
+			filtros.add(new ConditionFilter("departamento.id", this.filtro.getDeptoId(),
+					OperadorRelacional.MAYOR_IGUAL_QUE));
 		}
 		if (filtro.getFechaDesde() != null) {
 			filtros.add(new ConditionFilter(Empleado_.FECHA_ALTA, this.filtro.getFechaDesde(),
@@ -275,6 +278,26 @@ public class EmpleadoBean implements Serializable {
 			utilBean.addError("Error al exportar el Excel", e.getMessage());
 		} catch (IOException e) {
 			utilBean.addError("Error", "Error al escribir el archivo");
+		}
+	}
+	//método para recibir el excel
+	public void importarExcelMasivo(FileUploadEvent archivoImportado) {
+		try {
+			UploadedFile file = archivoImportado.getFile();
+
+			List<String> errores = empleadoService.procesarImportacionMasiva(file.getInputStream());
+			
+			this.cargarDatos();
+
+			if (errores.isEmpty()) {
+				utilBean.addInfo("Éxito", "Todos los empleados fueron importados correctactamente.");
+			} else {
+				 utilBean.addWarn("Importación parcial", "Algunos empleados no se importaron: " + String.join(" | ", errores));
+			}
+		} catch (IOException e) {
+			utilBean.addError("Error", "No se pudo leer el archivo cargado.");
+		} catch (Exception e) {
+			utilBean.addError("Error fatal", e.getMessage());
 		}
 	}
 

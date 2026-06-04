@@ -35,8 +35,7 @@
 					<p:selectOneMenu value="#{empleadoBean.filtro.companiaId}"
 						style="width:100%;">
 						<p:ajax listener="#{empleadoBean.actualizarDepartamentosFiltro}"
-							process = "@this"
-							update="filtroDepto" />
+							process="@this" update="filtroDepto" />
 						<f:selectItem itemLabel="Compañía" itemValue="#{null}" />
 						<f:selectItems value="#{empleadoBean.listaCompanias}" var="c"
 							itemLabel="#{c.nombre}" itemValue="#{c.id}" />
@@ -64,12 +63,12 @@
 
 					<p:commandButton value="Buscar" icon="pi pi-search"
 						action="#{empleadoBean.agregarFiltro}" process="@form"
-						update="usuariosDT :form:msgs" styleClass="ui-button-primary" 
-						partialSubmit="false"/>
+						update="usuariosDT :form:msgs" styleClass="ui-button-primary"
+						partialSubmit="false" />
 
 					<p:commandButton value="Limpiar" icon="pi pi-times"
-						action="#{empleadoBean.limpiarFiltros}"
-						update=":form:areaTrabajo" styleClass="ui-button-secondary" />
+						action="#{empleadoBean.limpiarFiltros}" update=":form:areaTrabajo"
+						styleClass="ui-button-secondary" />
 
 					<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
 						styleClass="ui-button-success"
@@ -79,6 +78,13 @@
 
 			</h:panelGroup>
 
+		</div>
+		<div
+			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
+			<p:fileUpload mode="advanced" label="Importar Empleados"
+				icon="pi pi-upload"
+				listener="#{empleadoBean.importarExcelMasivo}"
+				update="usuariosDT mensajes" rendered="#{usuarioBean.admin}" />
 		</div>
 		<div
 			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.commons.lang3.StringUtils;
 import org.proyectouno.usersystem.dto.CompaniaDTO;
 import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
@@ -36,7 +37,7 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 	@Override
 	protected BaseMapper<Compania, CompaniaDTO> getMapper() {
 		return companiaMapper;
-	}
+	} 
 
 	@Override
 	protected String getNombreEntidad() {
@@ -48,6 +49,12 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 		companiaRepository.findByCif(dto.getCif()).ifPresent(c -> {
 			if (dto.getId() == null || !c.getId().equals(dto.getId())) {
 				throw new BusinessException("El CIF " + dto.getCif() + " ya está registrado.");
+			}
+		});
+		
+		companiaRepository.findByNombre(dto.getNombre()).ifPresent(c->{
+			if(dto.getId()== null || !c.getId().equals(dto.getId())) {
+				throw new BusinessException("El nombre" + dto.getNombre() + "ya esta registrado.");
 			}
 		});
 
@@ -85,7 +92,7 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 	public List<CompaniaDTO> listarTodoConDeptos() {
 		return companiaRepository.findAllWithDepartamentos().stream().map(companiaMapper::toDTO).toList();
 	}
-
+ 
 	public Optional<CompaniaDTO> buscarPorNombre(String nombre) {
 		return companiaRepository.findByNombre(nombre).map(companiaMapper::toDTO);
 	}
@@ -105,7 +112,6 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 	}
 
 	public List<CompaniaDTO> listaParaExcel(String nombre, String cif, EstadoCompania estado) {
-
 		String n = (nombre == null || nombre.isBlank()) ? null : nombre.trim().toLowerCase();
 		String c = (cif == null || cif.isBlank()) ? null : cif.trim().toLowerCase();
 		return companiaRepository.findAllWithDepartamentos().stream().map(companiaMapper::toDTO)
@@ -114,4 +120,4 @@ public class CompaniaService extends BaseService<Compania, CompaniaDTO, Long> {
 				.filter(x -> estado == null || x.getEstado() == estado).toList();
 	}
 
-}
+} 

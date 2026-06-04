@@ -30,7 +30,7 @@ public class CompaniaDTO extends BaseDTO {
 	private LocalDateTime fechaRegistro = LocalDateTime.now();
 	
 	//atributos para relaciones y mostrar en la vista y evitar valores nulos
-	private int totalDeptos;
+	private Integer totalDeptos;
 	private List<DepartamentoDTO> departamentos = new java.util.ArrayList<>();
 	
 	

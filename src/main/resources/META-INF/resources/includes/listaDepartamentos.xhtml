@@ -6,46 +6,48 @@
 	<div
 		style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
 
-		<h2 style="margin: 0; color: #0f172a;">
-			Departamentos de: <span style="color: #3b82f6;">
+		<h3 style="margin: 0; color: #0f172a;">
+			Departamentos de: <span style="color: #4b82f6;">
 				#{departamentoBean.companiaSeleccionada.nombre} </span>
-		</h2>
-		
-		<div
-			style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+		</h3>
+	</div>
+	<div
+		style="margin-top: 12px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
 
-			<p:inputText value="#{departamentoBean.filtro.nombre}"
-				placeholder="Nombre" style="width:200px;" />
+		<p:inputText value="#{departamentoBean.filtro.nombre}"
+			placeholder="Nombre" style="width:200px;" />
 
-			<p:selectOneMenu value="#{departamentoBean.filtro.estado}"
-				style="width:160px;">
-				<f:selectItem itemLabel="Estado" itemValue="#{null}"
-					noSelectionOption="true" />
-				<f:selectItems value="#{departamentoBean.estados}" var="est"
-					itemLabel="#{est}" itemValue="#{est}" />
-			</p:selectOneMenu>
+		<p:selectOneMenu value="#{departamentoBean.filtro.estado}"
+			style="width:200px;">
+			<f:selectItem itemLabel="Estado" itemValue="#{null}"
+				noSelectionOption="true" />
+			<f:selectItems value="#{departamentoBean.estados}" var="est"
+				itemLabel="#{est}" itemValue="#{est}" />
+		</p:selectOneMenu>
+	</div>
+	<div class="seccion-botones">
+		<p:commandButton value="Buscar" icon="pi pi-search"
+			action="#{departamentoBean.buscar}" process="@form"
+			update=":form:areaTrabajo" styleClass="ui-button-primary" />
 
-			<p:commandButton value="Buscar" icon="pi pi-search"
-				action="#{departamentoBean.buscar}" process="@form"
-				update=":form:areaTrabajo" styleClass="ui-button-primary" />
+		<p:commandButton value="Limpiar" icon="pi pi-times"
+			action="#{departamentoBean.limpiarFiltros}"
+			update=":form:areaTrabajo" styleClass="ui-button-secondary" />
 
-			<p:commandButton value="Limpiar" icon="pi pi-times"
-				action="#{departamentoBean.limpiarFiltros}" update=":form:areaTrabajo"
-				styleClass="ui-button-secondary" />
+		<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
+			styleClass="ui-button-success"
+			action="#{departamentoBean.exportarExcel}" ajax="false" />
 
-			<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
-				styleClass="ui-button-success"
-				action="#{departamentoBean.exportarExcel}" ajax="false" />
+	</div>
 
-		</div>
-		
-
+	<div
+		style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
 		<p:commandButton value="Nuevo Departamento" icon="pi pi-plus"
 			action="#{adminBean.cambiarVista('FORM_DEPTO')}"
 			actionListener="#{departamentoBean.prepararNuevoDepartamento(departamentoBean.companiaSeleccionada.id)}"
 			update=":form:areaTrabajo" styleClass="ui-button-outlined" />
-
 	</div>
+
 
 
 	<p:dataTable id="tablaDeptos"
@@ -54,8 +56,7 @@
 		emptyMessage="Esta compañía no tiene departamentos registrados"
 		stripedRows="true" reflow="true" styleClass="mt-3">
 
-		<p:column headerText="Nombre del Departamento"
-			sortBy="#{depto.nombre}">
+		<p:column headerText="Nombre del Departamento" >
 
 			<h:outputText value="#{depto.nombre}" style="font-weight:600;" />
 
@@ -69,39 +70,36 @@
 
 		</p:column>
 
-	
 
-    <p:column headerText="Acciones" style="width:80px; text-align:center;">
-    <p:menuButton icon="pi pi-ellipsis-h">
 
-        <p:menuitem value="Ver empleados" icon="pi pi-users"
-            action="#{empleadoBean.verEmpleadosDeDepto(depto)}"
-            process= "@this"
-            update=":form:areaTrabajo" />
+		<p:column headerText="Acciones" style="width:80px; text-align:center;">
+			<p:menuButton icon="pi pi-ellipsis-h" styleClass="icon-navy-gray">
 
-        <p:separator />
+				<p:menuitem value="Ver empleados" icon="pi pi-users"
+					action="#{empleadoBean.verEmpleadosDeDepto(depto)}" process="@this"
+					update=":form:areaTrabajo" />
 
-        <p:menuitem value="Desactivar" icon="pi pi-ban"
-            rendered="#{depto.estado eq 'ACTIVO'}"
-            action="#{departamentoBean.cambiarEstadoDepartamento(depto)}"
-            update="tablaDeptos"
-            style="color: red;">
-            <f:setPropertyActionListener 
-                target="#{depto.estado}" value="INACTIVO" />
-        </p:menuitem>
+				<p:separator />
 
-        <p:menuitem value="Activar" icon="pi pi-check"
-            rendered="#{depto.estado eq 'INACTIVO' 
+				<p:menuitem value="Desactivar" icon="pi pi-ban"
+					rendered="#{depto.estado eq 'ACTIVO'}"
+					action="#{departamentoBean.cambiarEstadoDepartamento(depto)}"
+					update="tablaDeptos" style="color: red;">
+					<f:setPropertyActionListener target="#{depto.estado}"
+						value="INACTIVO" />
+				</p:menuitem>
+
+				<p:menuitem value="Activar" icon="pi pi-check"
+					rendered="#{depto.estado eq 'INACTIVO' 
         and depto.compania.estado.name() ne 'BAJA'}"
-            action="#{departamentoBean.cambiarEstadoDepartamento(depto)}"
-            update="tablaDeptos"
-            style="color: green;">
-            <f:setPropertyActionListener 
-                target="#{depto.estado}" value="ACTIVO" />
-        </p:menuitem>
+					action="#{departamentoBean.cambiarEstadoDepartamento(depto)}"
+					update="tablaDeptos" style="color: green;">
+					<f:setPropertyActionListener target="#{depto.estado}"
+						value="ACTIVO" />
+				</p:menuitem>
 
-    </p:menuButton>
-</p:column>
+			</p:menuButton>
+		</p:column>
 	</p:dataTable>
 
 

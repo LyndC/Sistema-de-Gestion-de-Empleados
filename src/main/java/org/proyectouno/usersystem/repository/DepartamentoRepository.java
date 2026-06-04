@@ -35,4 +35,8 @@ public interface DepartamentoRepository extends BaseRepository<Departamento, Lon
 	@Query("SELECT DISTINCT d FROM Departamento d LEFT JOIN FETCH d.compania LEFT JOIN FETCH d.empleados")
 	List<Departamento> listaParaExcel();
 
+	Optional<Departamento> findByNombreAndId(String nombre, Long id);
+
+	Optional<Departamento> findByNombreAndCompaniaId(String trim, Long id);
+
 }

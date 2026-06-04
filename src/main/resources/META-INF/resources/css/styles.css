@@ -1,4 +1,5 @@
-body {background-color: #f4f7f6;
+body {
+	background-color: #f4f7f6;
 	margin: 0;
 	font-family: 'Segoe UI', sans-serif;
 	display: flex;
@@ -17,7 +18,7 @@ body {background-color: #f4f7f6;
 	flex-grow: 1;
 	padding: 30px;
 	overflow-y: auto;
-	background-color: #f8fafc;
+	background-color: #eef2ff;
 }
 
 .header-admin {
@@ -35,52 +36,76 @@ body {background-color: #f4f7f6;
 	border-radius: 8px;
 	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
-.dashboard-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:18px;
+
+.dashboard-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 18px;
 }
 
-.metric-card{
-    background:white;
-    border-radius:14px;
-    padding:20px;
-    display:flex;
-    align-items:center;
-    gap:16px;
-    border:1px solid #e2e8f0;
+.metric-card {
+	background: white;
+	border-radius: 14px;
+	padding: 20px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border: 1px solid #e2e8f0;
 }
 
-.metric-card i{
-    font-size:2rem;
+.metric-card i {
+	font-size: 2rem;
 }
 
-.metric-card h2{
-    margin:0;
-    font-size:1.8rem;
+.metric-card h2 {
+	margin: 0;
+	font-size: 1.8rem;
 }
 
-.metric-card span{
-    color:#64748b;
-}
-.metric-card.blue i{
-    color:#3b82f6;
+.metric-card span {
+	color: #64748b;
 }
 
-.metric-card.green i{
-    color:#10b981;
+.metric-card.blue i {
+	color: #3b82f6;
 }
 
-.metric-card.purple i{
-    color:#8b5cf6;
+.metric-card.green i {
+	color: #10b981;
 }
 
-.metric-card.red i{
-    color:#ef4444;
+.metric-card.purple i {
+	color: #8b5cf6;
 }
 
-.miMensajeError{
-    color:red;
-    font-size:12px;
-    margin-left:5px;
+.metric-card.red i {
+	color: #ef4444;
 }
+
+.miMensajeError {
+	color: red;
+	font-size: 12px;
+	margin-left: 5px;
+}
+
+.seccion-botones {
+	display: flex;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.seccion-inputs {
+	display: flex;
+	flex-wrap: wrap !important;
+	gap: 12px;
+	margin-top: 16px;
+	margin-bottom: 20px;
+	align-items: center;
+	
+}
+
+.icon-navy-gray pi 
+.pi-ellipsis-v{
+color: #34495e !important;	
+}
+

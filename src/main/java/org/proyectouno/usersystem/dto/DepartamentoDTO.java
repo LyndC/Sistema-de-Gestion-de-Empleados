@@ -23,7 +23,7 @@ public class DepartamentoDTO extends BaseDTO {
 	private CompaniaDTO compania;
 
 	// conteo de empleados y mostrar en la vista
-	private int totalEmpleados;
+	private Integer totalEmpleados;
 	
 
 }
