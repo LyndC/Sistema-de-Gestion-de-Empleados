@@ -280,24 +280,21 @@ public class EmpleadoBean implements Serializable {
 			utilBean.addError("Error", "Error al escribir el archivo");
 		}
 	}
-	//método para recibir el excel
+
+	// método para recibir el excel
 	public void importarExcelMasivo(FileUploadEvent archivoImportado) {
 		try {
 			UploadedFile file = archivoImportado.getFile();
 
-			List<String> errores = empleadoService.procesarImportacionMasiva(file.getInputStream());
-			
+			empleadoService.procesarImportacionMasiva(file.getInputStream());
+
+			utilBean.addInfo("Éxito", "Todos los empleados fueron importados correctactamente.");
 			this.cargarDatos();
 
-			if (errores.isEmpty()) {
-				utilBean.addInfo("Éxito", "Todos los empleados fueron importados correctactamente.");
-			} else {
-				 utilBean.addWarn("Importación parcial", "Algunos empleados no se importaron: " + String.join(" | ", errores));
-			}
 		} catch (IOException e) {
 			utilBean.addError("Error", "No se pudo leer el archivo cargado.");
 		} catch (Exception e) {
-			utilBean.addError("Error fatal", e.getMessage());
+			utilBean.addError("Errores detectados", e.getMessage());
 		}
 	}
 

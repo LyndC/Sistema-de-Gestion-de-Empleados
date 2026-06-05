@@ -37,6 +37,10 @@ public interface DepartamentoRepository extends BaseRepository<Departamento, Lon
 
 	Optional<Departamento> findByNombreAndId(String nombre, Long id);
 
-	Optional<Departamento> findByNombreAndCompaniaId(String trim, Long id);
+	Optional<Departamento> findByNombreAndCompaniaId(String nombre, Long id);
+	
+	Optional<Departamento> findByNombreAndCompaniaNombre(String nombre, String companiaNombre);
+	
+	boolean existsByNombreAndCompaniaNombre(String nombre, String companiaNombre);
 
 }

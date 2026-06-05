@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 import org.proyectouno.usersystem.dto.EmpleadoDTO;
 import org.proyectouno.usersystem.entity.Compania;
@@ -46,6 +45,8 @@ public class EmpleadoService extends BaseService<Empleado, EmpleadoDTO, Long> {
 	private final NominaRepository nominaRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final EmpleadoMapper empleadoMapper;
+	private final UtilImportExcel utilImporExcel;
+	private final ValidationExcelUtil validationExcelUtil;
 
 	@Override
 	protected JpaRepository<Empleado, Long> getRepository() {
@@ -143,9 +144,8 @@ public class EmpleadoService extends BaseService<Empleado, EmpleadoDTO, Long> {
 	public List<EmpleadoDTO> buscarConFiltros(List<ConditionFilter> filtros) {
 		Specification<Empleado> spec = GenericSpecification.conFiltros(filtros);
 		List<Empleado> resultado = empleadoRepository.findAll(spec);
-		return resultado.stream().sorted(Comparator.comparing(
-                (Empleado e) -> e.getEstado() != EstadoUsuario.ACTIVO
-            )).map(empleadoMapper::toDTO).toList();
+		return resultado.stream().sorted(Comparator.comparing((Empleado e) -> e.getEstado() != EstadoUsuario.ACTIVO)
+				.thenComparing(Empleado::getId, Comparator.reverseOrder())).map(empleadoMapper::toDTO).toList();
 	}
 
 	public List<EmpleadoDTO> listarPorDepartamento(Long departamentoId) {
@@ -165,56 +165,27 @@ public class EmpleadoService extends BaseService<Empleado, EmpleadoDTO, Long> {
 	}
 
 	@Transactional
-	public List<String> procesarImportacionMasiva(InputStream inputStream) throws IOException {
-		List<String> errores = new ArrayList<>();
-		List<EmpleadoDTO> lista = UtilImportExcel.leerExcel(inputStream);
+	public void procesarImportacionMasiva(InputStream inputStream) throws Exception {
 
-		for (int i = 0; i < lista.size(); i++) {
-			EmpleadoDTO dto = lista.get(i);
-			System.out.println("Fila " + (i + 1) + ": " + dto);
-			List<String> validaciones = ValidationExcelUtil.validarEmpleado(dto);
+		List<EmpleadoDTO> listaDatos = utilImporExcel.leerExcel(inputStream);
 
-			if (!validaciones.isEmpty()) {
-				errores.add("Fila " + (i + 1) + ": " + validaciones);
-				continue;
-			}
-			if (dto.getCompania() == null || dto.getDepartamento() == null) {
-				errores.add("Fila " + (i + 1) + ": Compañía o departamento vacíos");
-				continue;
-			}
-			
-			String compName = dto.getCompania().getNombre().trim();
-			String deptName = dto.getDepartamento().getNombre().trim();
-			String email = dto.getEmail().trim().toLowerCase();
+		List<Empleado> listaAImportar = new ArrayList<>();
+		Empleado empleado = new Empleado();
 
-			if (empleadoRepository.findByEmail(email).isPresent()) {
-				errores.add("Fila " + (i + 1) + ": Email ya existe: " + email);
-				continue;
-			}
+		for (EmpleadoDTO dto : listaDatos) {
 
-			Compania comp = companiaRepository.findByNombre(compName).orElse(null);
+			empleado = empleadoMapper.toEntity(dto);
+			empleado.setPassword( passwordEncoder.encode(dto.getPassword()));
 
-			if (comp == null) {
-				errores.add("Fila " + (i + 1) + ": La compañía '" + compName + "' no existe");
-				continue;
-			}
+			Departamento departamento = departamentoRepository
+					.findByNombreAndCompaniaNombre(dto.getDepartamento().getNombre(), dto.getCompania().getNombre())
+					.get();
 
-			Optional<Departamento> departamento = departamentoRepository.findByNombreAndCompaniaId(deptName,
-					comp.getId());
+			empleado.setDepartamento(departamento);
+			listaAImportar.add(empleado);
 
-			if (departamento.isEmpty()) {
-				errores.add("Fila " + (i + 1) + ": El departamento '" + deptName + "' no existe en la compañía '"
-						+ compName + "'");
-				continue;
-			}
-
-			Empleado emp = empleadoMapper.toEntity(dto);
-			emp.setDepartamento(departamento.get());
-
-			empleadoRepository.save(emp);
 		}
-
-		return errores;
+		empleadoRepository.saveAll(listaAImportar);
 	}
 
 }

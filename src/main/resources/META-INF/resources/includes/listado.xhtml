@@ -81,13 +81,6 @@
 		</div>
 		<div
 			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
-			<p:fileUpload mode="advanced" label="Importar Empleados"
-				icon="pi pi-upload"
-				listener="#{empleadoBean.importarExcelMasivo}"
-				update="usuariosDT mensajes" rendered="#{usuarioBean.admin}" />
-		</div>
-		<div
-			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
 
 			<p:commandButton value="Nuevo Empleado" icon="pi pi-plus"
 				rendered="#{usuarioBean.admin}"
@@ -96,6 +89,15 @@
 				styleClass="ui-button-outlined" />
 
 		</div>
+		<div
+			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
+			
+			<p:fileUpload mode="advanced" label="Importar Empleados"
+				icon="pi pi-upload"
+				listener="#{empleadoBean.importarExcelMasivo}"
+				update="usuariosDT mensajes" rendered="#{usuarioBean.admin}" />
+		</div>
+		
 		<p:dataTable id="usuariosDT" var="user"
 			value="#{empleadoBean.listaEmpleados}" paginator="true" rows="10"
 			paginatorPosition="bottom">

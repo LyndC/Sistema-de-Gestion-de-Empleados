@@ -12,7 +12,7 @@ public class BajaEmpleadoScheduler {
 
 	private final EmpleadoService empleadoService;
 	
-@Scheduled(cron = "0 0 11 * * *")
+//@Scheduled(cron = "0 0 11 * * *")
 public void ejecutarBajaAutomatica() {
 	System.out.println("Inciando baja automática...");
 	 int total = empleadoService.darBajaEmpleadosActivos();

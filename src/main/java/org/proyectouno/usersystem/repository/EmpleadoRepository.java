@@ -16,23 +16,27 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface EmpleadoRepository extends BaseRepository<Empleado, Long>, JpaSpecificationExecutor<Empleado> {
 
-	@Query("SELECT e FROM Empleado e WHERE e.dni = :dni")
+	
 	Optional<Empleado> findByDni(@Param("dni") String dni);
-
-	@Query("SELECT e FROM Empleado e WHERE e.apellidos = :apellidos")
+	
 	Optional<Empleado> findByApellidos(@Param("apellidos") String apellidos);
 
 	Optional<Empleado> findByEmail(String email);
 
 	Optional<Empleado> findByTelefono(String telefono);
-
-	@Query("SELECT e FROM Empleado e WHERE e.salario = :salario")
+	
 	List<Empleado> findBySalario(@Param("salario") Double salario);
 
-	@Query("SELECT e FROM Empleado e WHERE e.departamento = :departamento")
 	List<Empleado> findByDepartamento(@Param("departamento") Departamento departamento);
 
-	@Query("SELECT e FROM Empleado e WHERE e.rol = :rol")
+	List<Empleado> findAllByOrderByIdDesc();
+	
+	boolean existsByDni(String dni);
+	
+	boolean existsByEmail(String email);
+	
+	boolean existsByTelefono(String telefono);
+	
 	List<Empleado> findByRol(@Param("rol") Rol rol);
 
 	@Query("""
@@ -53,4 +57,8 @@ public interface EmpleadoRepository extends BaseRepository<Empleado, Long>, JpaS
 	
 	@Query("SELECT e FROM Empleado e WHERE e.estado = 'ACTIVO'")
 	List<Empleado> findActivos();
+	
+
+	
+	
 }

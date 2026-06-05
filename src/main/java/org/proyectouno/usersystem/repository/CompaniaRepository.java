@@ -32,5 +32,7 @@ public interface CompaniaRepository extends BaseRepository<Compania, Long> {
 	Optional<Compania> findByIdWithDepartamentosAndEmpleados(Long id);
 
 	List<Compania> findByEstado(EstadoCompania estado);
+	
+	boolean existsByNombre(String nombre);
 
 }
