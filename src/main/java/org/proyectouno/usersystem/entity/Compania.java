@@ -27,28 +27,21 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Compania extends BaseEntity {
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
-	
+
 	@Column(nullable = false, unique = true)
 	private String nombre;
-	
 
 	@Column(nullable = false, unique = true)
 	private String cif;
-	
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private EstadoCompania estado = EstadoCompania.ACTIVA;
 
 	@OneToMany(mappedBy = "compania", cascade = CascadeType.ALL)
 	private List<Departamento> departamentos;
-	
+
 	@Column(name = "fecha_registro")
 	private LocalDateTime fechaRegistro = LocalDateTime.now();
-	
-		
-	
-		
+
 }

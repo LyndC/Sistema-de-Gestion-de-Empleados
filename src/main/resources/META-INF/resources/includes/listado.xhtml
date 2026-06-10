@@ -73,7 +73,11 @@
 					<p:commandButton value="Exportar Excel" icon="pi pi-file-excel"
 						styleClass="ui-button-success"
 						action="#{empleadoBean.exportarExcel}" ajax="false" />
-
+					<p:commandButton value="Nuevo Empleado" icon="pi pi-plus"
+						rendered="#{usuarioBean.admin}"
+						action="#{empleadoBean.prepararNuevoEmpleado}" process="@this"
+						update=":form:areaTrabajo" resetValues="true"
+						styleClass="ui-button-outlined" style="margin-left: auto;"/>
 				</div>
 
 			</h:panelGroup>
@@ -82,11 +86,7 @@
 		<div
 			style="display: flex; justify-content: flex-end; margin-top: 20px; margin-bottom: 20px">
 
-			<p:commandButton value="Nuevo Empleado" icon="pi pi-plus"
-				rendered="#{usuarioBean.admin}"
-				action="#{empleadoBean.prepararNuevoEmpleado}" process="@this"
-				update=":form:areaTrabajo" resetValues="true"
-				styleClass="ui-button-outlined" />
+
 
 		</div>
 		<div

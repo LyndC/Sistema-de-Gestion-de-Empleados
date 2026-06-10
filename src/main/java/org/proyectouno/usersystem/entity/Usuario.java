@@ -15,20 +15,19 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Table(name = "usuario")
 @Getter
 @Setter
-//@AllArgsConstructor
-//@NoArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Inheritance(strategy = InheritanceType.JOINED)
-public class Usuario  extends BaseEntity{
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+public class Usuario extends BaseEntity {
 
 	@Column(nullable = false, unique = true)
 	private String username;
@@ -46,27 +45,18 @@ public class Usuario  extends BaseEntity{
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private EstadoUsuario estado = EstadoUsuario.ACTIVO;
-	
+
 	@Column(name = "intentos_login", nullable = false)
 	private int intentosLogin = 0;
-	
+
 	@Column(name = "fecha_ultimo_acceso")
-    private LocalDateTime fechaUltimoAcceso;
+	private LocalDateTime fechaUltimoAcceso;
 
 	@Column(name = "fecha_alta", updatable = false)
 	private LocalDateTime fechaAlta = LocalDateTime.now();
-	
+
 	@Column(name = "fecha_baja")
 	private LocalDateTime fechaBaja;
-	
-	
-	public Usuario() {
-	}
 
-	public Usuario(String username, String password, String email) {
-	    this.username = username;
-	    this.password = password;
-	    this.email = email;
-	}
-
+	
 }

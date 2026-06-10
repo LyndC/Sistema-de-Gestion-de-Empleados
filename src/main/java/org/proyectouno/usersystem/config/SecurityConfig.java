@@ -24,16 +24,18 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .csrf(csrf -> csrf.disable()) // Requisito para JSF/PrimeFaces
-          
+            .securityContext(context -> context.requireExplicitSave(false))
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/jakarta.faces.resource/**").permitAll()
                 .requestMatchers("/login.xhtml").permitAll()
+                .requestMatchers("/includes/recuperarContrasenia.xhtml").permitAll()
                  
                 
                 // REGLAS POR ROL 
                 .requestMatchers("/adminPanel.xhtml").hasAuthority("ADMIN")	
-                .requestMatchers("/inicio.xhtml").hasAnyAuthority("ADMIN", "USER")
+                .requestMatchers("/includes/inicio.xhtml").permitAll()
+                .requestMatchers("/includes/recuperarContrasenia.xhtml").permitAll()
                 
                 // SEGURIDAD REST 
                 .requestMatchers("/api/**").permitAll()
@@ -43,7 +45,7 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login.xhtml")
                 .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/inicio.xhtml", true)
+                .defaultSuccessUrl("/includes/inicio.xhtml", true)
                 .permitAll()
             )
             .logout(logout -> logout

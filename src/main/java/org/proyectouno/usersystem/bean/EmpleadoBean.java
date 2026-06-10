@@ -31,12 +31,14 @@ import jakarta.inject.Named;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 @Named
 @ViewScoped
 @Getter
 @Setter
 @RequiredArgsConstructor
+@Slf4j
 public class EmpleadoBean implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -103,7 +105,7 @@ public class EmpleadoBean implements Serializable {
 			utilBean.addError("Error de Base de Datos",
 					"El teléfono o usuario ya se encuentra registrado en el sistema.");
 		}
-		System.out.println("ENTRA EN GUARDAR EMPLEADO");
+		log.info("ENTRA EN GUARDAR EMPLEADO");
 
 	}
 
@@ -156,14 +158,14 @@ public class EmpleadoBean implements Serializable {
 		this.companiaIdFormulario = empleado.getCompania().getId();
 		actualizarDepartamentosFormulario();
 		this.adminBean.cambiarVista("FORM_EMPLEADO");
-		System.out.println("editando empleado");
+		log.info("editando empleado");
 
 	}
 
 	public void prepararVisualizarEmpleado(EmpleadoDTO empleado) {
 		this.empleadoSeleccionado = empleado;
 		this.adminBean.cambiarVista("VER_EMPLEADO");
-		System.out.println("Visualizando empleado");
+		log.info("Visualizando empleado");
 
 	}
 
@@ -243,10 +245,10 @@ public class EmpleadoBean implements Serializable {
 	public void verEmpleadosDeDepto(DepartamentoDTO depto) {
 		this.departamentoSeleccionado = depto;
 		this.listaEmpleadosPorDepto = empleadoService.listarPorDepartamento(depto.getId());
-		System.out.println(" dEPTO iD" + depto.getId());
-		System.out.println("Depto Nombre: " + depto.getNombre());
-		System.out.println("Empleados por Depto: " + listaEmpleadosPorDepto.size());
-		listaEmpleadosPorDepto.forEach(e -> System.out.println("  -> " + e.getNombre()));
+		log.info(" dEPTO iD: {}" + depto.getId());
+		log.debug("Depto Nombre: " + depto.getNombre());
+		log.debug("Empleados por Depto: {} " , listaEmpleadosPorDepto.size());
+		listaEmpleadosPorDepto.forEach(e ->  log.debug("  -> ¨{}" , e.getNombre()));
 		adminBean.cambiarVista("LISTA_EMPLEADOS_DEPTO");
 	}
 

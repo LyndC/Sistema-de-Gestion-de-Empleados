@@ -1,8 +1,12 @@
 package org.proyectouno.usersystem.bean;
 
+import java.io.IOException;
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.List;
 
+import org.hibernate.Hibernate;
+import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Usuario;
 import org.proyectouno.usersystem.enums.Rol;
 import org.proyectouno.usersystem.exception.BusinessException;
@@ -53,11 +57,19 @@ public class UsuarioBean implements Serializable {
 		return usuarioLogin;
 	}
 
+	public Empleado getEmpleadoLogueado() {
+		if (usuarioLogueado instanceof Empleado empleado) {
+			return empleado;
+		}
+		return null;
+	}
+
 	public String login() {
 		try {
 			java.util.Optional<Usuario> usuarioEncontrado = usuarioService.findByUsername(usuarioLogin.getUsername());
 			if (usuarioEncontrado.isPresent()) {
 				Usuario u = usuarioEncontrado.get();
+
 				if (passwordEncoder.matches(usuarioLogin.getPassword(), u.getPassword())) {
 					UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(u.getUsername(),
 							null, List.of(new SimpleGrantedAuthority(u.getRol().name())));
@@ -67,10 +79,20 @@ public class UsuarioBean implements Serializable {
 					jakarta.servlet.http.HttpSession session = (jakarta.servlet.http.HttpSession) FacesContext
 							.getCurrentInstance().getExternalContext().getSession(true);
 					session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
+					Hibernate.initialize(u);
+					if (u instanceof Empleado) {
+						Empleado e = (Empleado) u;
+						Hibernate.initialize(e.getDepartamento());
+						if (e.getDepartamento() != null) {
+							Hibernate.initialize(e.getDepartamento().getCompania());
+						}
+					}
+					usuarioService.registrarAcceso(u.getId());
 
 					this.usuarioLogueado = u;
 
-					return (u.getRol() == Rol.ADMIN) ? "adminPanel?faces-redirect=true" : "index?faces-redirect=true";
+					return (u.getRol() == Rol.ADMIN) ? "adminPanel?faces-redirect=true"
+							: "includes/inicio?faces-redirect=true";
 
 				} else {
 					utilBean.addError("Error", "Contraseña Incorrecta: ");
@@ -100,24 +122,33 @@ public class UsuarioBean implements Serializable {
 		return usuarioLogueado != null && Rol.USER.equals(usuarioLogueado.getRol());
 	}
 
-	public String logout() {
-		FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
-		return "login?faces-redirect=true";
+	public void logout() {
+		try {
+			FacesContext fc = FacesContext.getCurrentInstance();
+			SecurityContextHolder.clearContext();
+			fc.getExternalContext().invalidateSession();
+
+			String contextPath = fc.getExternalContext().getRequestContextPath();
+			fc.getExternalContext().redirect(contextPath + "/login.xhtml");
+			fc.responseComplete();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 
 	public void actualizarClave() {
-	    try {
-	        if (!this.nuevaClave.equals(this.confirmarClave)) {
-	            utilBean.addError("Error", "Las contraseñas no coinciden.");
-	            return;
-	        }
-	        usuarioService.actualizarClave(usuarioLogueado, this.claveActual, this.nuevaClave);
-	        this.claveActual = this.nuevaClave = this.confirmarClave = "";
-	        utilBean.addInfo("Éxito", "Contraseña actualizada con éxito.");
-	    } catch (BusinessException e) {
-	        utilBean.addError("Error", e.getMessage());
-	    } catch (Exception e) {
-	        utilBean.addError("Error Técnico", e.getMessage());
-	    }
+		try {
+			if (!this.nuevaClave.equals(this.confirmarClave)) {
+				utilBean.addError("Error", "Las contraseñas no coinciden.");
+				return;
+			}
+			usuarioService.actualizarClave(usuarioLogueado, this.claveActual, this.nuevaClave);
+			this.claveActual = this.nuevaClave = this.confirmarClave = "";
+			utilBean.addInfo("Éxito", "Contraseña actualizada con éxito.");
+		} catch (BusinessException e) {
+			utilBean.addError("Error", e.getMessage());
+		} catch (Exception e) {
+			utilBean.addError("Error Técnico", e.getMessage());
+		}
 	}
 }

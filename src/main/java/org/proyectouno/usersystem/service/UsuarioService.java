@@ -63,6 +63,16 @@ public class UsuarioService {
 	}
 	
 	@Transactional
+	public void registrarAcceso(Long id) {
+		Usuario u = usuarioRepository.findById(id)
+				.orElseThrow(()-> new BusinessException("Usuario no encontrado."));
+		
+		u.setFechaUltimoAcceso(java.time.LocalDateTime.now());
+		usuarioRepository.save(u);
+		
+	}
+	
+	@Transactional
 	public void actualizarClave(Usuario usuario, String claveActual, String nuevaClave) {
 	    if (!passwordEncoder.matches(claveActual, usuario.getPassword())) {
 	        throw new BusinessException("La contraseña actual es incorrecta.");

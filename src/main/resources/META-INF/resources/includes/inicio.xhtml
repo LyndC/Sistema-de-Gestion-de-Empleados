@@ -1,52 +1,178 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-    xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
-    xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
 
-    <h:panelGroup rendered="#{usuarioBean.admin}">
-    <div class="dashboard-grid">
+	<h:panelGroup rendered="#{usuarioBean.admin}">
+		<div class="dashboard-grid">
 
-    <div class="metric-card blue">
-        <i class="pi pi-building"></i>
+			<div class="metric-card blue">
+				<i class="pi pi-building"></i>
 
-        <div>
-            <h2>#{adminBean.totalCompanias}</h2>
-            <span>Compañías</span>
-        </div>
-    </div>
+				<div>
+					<h2>#{adminBean.totalCompanias}</h2>
+					<span>Compañías</span>
+				</div>
+			</div>
 
-    <div class="metric-card green">
-        <i class="pi pi-sitemap"></i>
+			<div class="metric-card green">
+				<i class="pi pi-sitemap"></i>
 
-        <div>
-            <h2>#{adminBean.totalDepartamentos}</h2>
-            <span>Departamentos</span>
-        </div>
-    </div>
+				<div>
+					<h2>#{adminBean.totalDepartamentos}</h2>
+					<span>Departamentos</span>
+				</div>
+			</div>
 
-    <div class="metric-card purple">
-        <i class="pi pi-users"></i>
+			<div class="metric-card purple">
+				<i class="pi pi-users"></i>
 
-        <div>
-            <h2>#{adminBean.totalEmpleados}</h2>
-            <span>Empleados</span>
-        </div>
-    </div>
+				<div>
+					<h2>#{adminBean.totalEmpleados}</h2>
+					<span>Empleados</span>
+				</div>
+			</div>
 
-</div>
-</h:panelGroup>
-<h:panelGroup rendered="#{not usuarioBean.admin}">
-        <p:panel header="Información del Empleado">
-            <h:panelGrid columns="2" cellpadding="10">
-                <h:outputText value="DNI:" style="font-weight:bold" />
-                <h:outputText value="#{usuarioBean.usuarioLogueado.dni}" />
+		</div>
+	</h:panelGroup>
 
-                <h:outputText value="Email Corporativo:" style="font-weight:bold" />
-                <h:outputText value="#{usuarioBean.usuarioLogueado.email}" />
-                
-                <h:outputText value="Fecha de Alta:" style="font-weight:bold" />
-                <h:outputText value="#{usuarioBean.usuarioLogueado.fechaAlta}" />
-            </h:panelGrid>
-        </p:panel>
-    </h:panelGroup>
+	<h:panelGroup
+		rendered="#{not usuarioBean.admin and not empty usuarioBean.empleadoLogueado}"
+		style="display: flex; gap: 20px; justify-content: center; margin-top: 150px; flex-wrap: wrap;">
+		<div
+			style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px;">
+			<h:graphicImage library="images" name="icono.svg"
+				style="width:100px;" />
+			<span style="color: #1e293b; font-weight: 600; font-size: 15px;">UserSystem</span>
+		</div>
+		<!-- Card info empleado -->
+		<p:card
+			style="width:380px;
+              border:2px solid #34495e;
+              border-radius:15px;
+              box-shadow:0 8px 16px rgba(0,0,0,0.15);
+              padding:30px;
+              background:#ffffff;">
+			<f:facet name="title">
+				<div
+					style="text-align: center; font-weight: bold; color: #34495e; font-size: 1.5em;">
+					<i class="pi pi-user" style="margin-right: 8px;" /> Tu información
+				</div>
+			</f:facet>
+			<h:panelGrid columns="2" cellpadding="8" style="width: 100%;">
+				<h:outputText value="Username:"
+					style="font-weight:bold; color: #7f8c8d;" />
+				<h:outputText value="#{usuarioBean.empleadoLogueado.username}" />
+				<h:outputText value="DNI:" style="font-weight:bold; color: #7f8c8d;" />
+				<h:outputText value="#{usuarioBean.empleadoLogueado.dni}" />
+				<h:outputText value="Nombre:"
+					style="font-weight:bold; color: #7f8c8d;" />
+				<h:outputText value="#{usuarioBean.empleadoLogueado.nombre}" />
+				<h:outputText value="Apellidos:"
+					style="font-weight:bold; color: #7f8c8d;" />
+				<h:outputText value="#{usuarioBean.empleadoLogueado.apellidos}" />
+				<h:outputText value="Departamento:"
+					style="font-weight:bold; color: #7f8c8d;" />
+				<h:outputText
+					value="#{usuarioBean.empleadoLogueado.departamento.nombre}" />
+				<h:outputText value="Compañía:"
+					style="font-weight:bold; color: #7f8c8d;" />
+				<h:outputText
+					value="#{usuarioBean.empleadoLogueado.departamento.compania.nombre}" />
+			</h:panelGrid>
+			<h:form style="margin-top: 50px; text-align: center;">
+				<p:commandButton value="Cerrar Sesión"
+					action="#{usuarioBean.logout()}" icon="pi pi-sign-out" ajax="false"
+					immediate="true" styleClass="ui-button-danger"
+					style="font-weight: bold;" />
+			</h:form>
+		</p:card>
+
+
+		<!-- Card imputaciones -->
+		<p:card style="width:600px;
+              border:2px solid #34495e;
+              border-radius:15px;
+              box-shadow:0 8px 16px rgba(0,0,0,0.15);
+              padding:20px;
+              background:#ffffff;">
+			<f:facet name="title">
+				<div
+					style="text-align: center; font-weight: bold; color: #34495e; font-size: 1.5em;">
+					<i class="pi pi-clock" style="margin-right: 8px;" /> Mis
+					Imputaciones
+				</div>
+			</f:facet>
+
+			<h:form>
+				<p:messages id="msgs" showDetail="true" closable="true">
+					<p:autoUpdate />
+				</p:messages>
+				<p:outputPanel id="panelImputaciones">
+
+					<p:dataTable value="#{imputacionBean.listaImputaciones}" var="imp"
+						emptyMessage="No tienes imputaciones registradas."
+						style="margin-bottom:15px; border-radius:6px; overflow:hidden;">
+
+						<p:column headerText="Fecha" style="padding:12px;">
+							<h:outputText value="#{imp.fechaImputacion}" />
+						</p:column>
+
+						<p:column headerText="Horas" style="padding:12px;">
+							<h:outputText value="#{imp.horas}" />
+						</p:column>
+
+						<p:column headerText="Descripción" style="padding:12px;">
+							<h:outputText value="#{imp.descripcion}" />
+						</p:column>
+
+						<p:column headerText="Acciones" style="padding:12px;">
+							<p:commandButton icon="pi pi-pencil"
+								action="#{imputacionBean.prepararEditarImputacion(imp)}"
+								update="@form" rounded="true" text="false" title="Editar" />
+						</p:column>
+
+					</p:dataTable>
+
+					<p:commandButton value="Nueva Imputación" icon="pi pi-plus"
+						action="#{imputacionBean.prepararNuevaImputacion()}"
+						update="@form" styleClass="ui-button-success"
+						style="margin-bottom:12px;" />
+
+					<p:outputPanel id="formImputacion" deferred="false">
+
+						<p:outputPanel rendered="#{imputacionBean.mostrarFormulario}"
+							style="border:1px solid #ccc; padding:15px; border-radius:6px; background:#ffffff; margin-top:10px;">
+
+							<h:panelGrid columns="2" cellpadding="8">
+
+								<p:outputLabel value="Fecha:" />
+								<p:datePicker
+									value="#{imputacionBean.nuevaImputacion.fechaImputacion}"
+									showTime="true" pattern="dd/MM/yyyy HH:mm"
+									mask="99/99/9999 99:99" />
+
+								<p:outputLabel value="Horas:" />
+								<p:inputNumber value="#{imputacionBean.nuevaImputacion.horas}"
+									decimalPlaces="2" />
+
+								<p:outputLabel value="Descripción:" />
+								<p:inputTextarea
+									value="#{imputacionBean.nuevaImputacion.descripcion}" rows="3"
+									cols="30" />
+
+							</h:panelGrid>
+
+							<p:commandButton value="Guardar" icon="pi pi-check"
+								action="#{imputacionBean.guardarImputacion()}" process="@form"
+								update="@form" styleClass="ui-button-success"
+								style="margin-top:10px;" />
+						</p:outputPanel>
+
+					</p:outputPanel>
+
+				</p:outputPanel>
+			</h:form>
+		</p:card>
+	</h:panelGroup>
 
 </ui:composition>

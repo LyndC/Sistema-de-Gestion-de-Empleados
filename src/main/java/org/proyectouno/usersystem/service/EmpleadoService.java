@@ -1,6 +1,5 @@
 package org.proyectouno.usersystem.service;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -8,7 +7,6 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.proyectouno.usersystem.dto.EmpleadoDTO;
-import org.proyectouno.usersystem.entity.Compania;
 import org.proyectouno.usersystem.entity.Departamento;
 import org.proyectouno.usersystem.entity.Empleado;
 import org.proyectouno.usersystem.entity.Nomina;

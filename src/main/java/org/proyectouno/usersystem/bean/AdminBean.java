@@ -87,6 +87,8 @@ public class AdminBean implements Serializable {
                 return "includes/listaDepartamentos.xhtml";
             case "LISTA_EMPLEADOS_DEPTO":
             	return "includes/listaEmpleadosPorDepto.xhtml";
+            case "RECUPERAR_CLAVE":
+                return "includes/recuperarContrasenia.xhtml";
             default:
                 return "includes/inicio.xhtml";
         }

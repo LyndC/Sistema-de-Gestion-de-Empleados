@@ -38,31 +38,31 @@ body {
 }
 
 .ui-panel-content {
-    padding: 30px 20px; 
+	padding: 30px 20px;
 }
 
 h5:first-of-type {
-    margin-top: 0;
+	margin-top: 0;
 }
 
 h5 {
-    margin-top: 15px;
-    margin-bottom: 10px;
+	margin-top: 15px;
+	margin-bottom: 10px;
 }
 
 .ui-panel-content {
-    padding: 20px;
+	padding: 20px;
 }
 
 .ui-commandbutton {
-    margin-top: 20px;
+	margin-top: 20px;
 }
 
 .ui-panel-content {
-    padding-top: 30px;
-    padding-bottom: 30px;
-    padding-left: 20px;
-    padding-right: 20px;
+	padding-top: 30px;
+	padding-bottom: 30px;
+	padding-left: 20px;
+	padding-right: 20px;
 }
 </style>
 </h:head>
@@ -70,7 +70,13 @@ h5 {
 <h:body>
 	<div class="card">
 		<h:form id="loginForm" autocomplete="off">
-			<p:panel header="Acceso de Usuarios - Login">
+			<p:panel >
+
+				<div style="text-align: center; margin-bottom: 20px;">
+				<h2 style="color: #1e293b; margin: 10px 0 0;">Acceso de Usuarios</h2>
+					<h:graphicImage library="images" name="icono.svg"
+						style="width:350px;" />
+				</div>
 				<h5>
 					<p:outputLabel for="username" value="Usuario" />
 				</h5>
@@ -90,7 +96,7 @@ h5 {
 
 				<div style="text-align: center; margin-top: 15px;">
 					<p:commandLink value="¿Olvidaste tu contraseña?"
-						action="recuperarContrasenia?faces-redirect=true" immediate="true"
+						action="includes/recuperarContrasenia?faces-redirect=true" immediate="true"
 						style="color: #34495e; font-size: 0.8em; text-decoration: none;" />
 					<br /> <br />
 				</div>

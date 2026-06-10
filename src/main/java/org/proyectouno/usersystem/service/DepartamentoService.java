@@ -14,6 +14,8 @@ import org.proyectouno.usersystem.mapper.BaseMapper;
 import org.proyectouno.usersystem.mapper.DepartamentoMapper;
 import org.proyectouno.usersystem.repository.CompaniaRepository;
 import org.proyectouno.usersystem.repository.DepartamentoRepository;
+import org.proyectouno.usersystem.specification.ConditionFilter;
+import org.proyectouno.usersystem.specification.GenericSpecification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
@@ -93,5 +95,12 @@ public class DepartamentoService extends BaseService<Departamento, DepartamentoD
 
 	public List<DepartamentoDTO> listaParaExcel() {
 		return departamentoRepository.listaParaExcel().stream().map(departamentoMapper::toDTO).toList();
+	}
+	
+	public List<DepartamentoDTO> buscarConFiltros(List<ConditionFilter> filtros) {
+	    return departamentoRepository.findAll(GenericSpecification.conFiltros(filtros))
+	            .stream()
+	            .map(departamentoMapper::toDTO)
+	            .toList();
 	}
 }
