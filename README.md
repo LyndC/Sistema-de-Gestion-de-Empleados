@@ -29,4 +29,4 @@ __Compilación:__ Utiliza Maven/Gradle para compilar y ejecutar el proyecto.
 ![Gestión de Empleados](images/gestionEmpleados.png)
 ![Gestión de Companias](images/gestionCompanias.png)
 ![Gestión de Departamentos](images/gestionDeptos.png)
-![Recuperar Contraseña](images/recuperarContrasenia.png.jpg)
+![Recuperar Contraseña](images/recuperarContrasenia.png)
